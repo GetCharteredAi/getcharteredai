@@ -1,0 +1,141 @@
+/**
+ * scripts/run-m1-e2e.mjs
+ *
+ * Runner for test-m1-e2e-live.mjs.
+ *
+ * Fetches JWT_SECRET and MGR_AI_MONTHLY_ALLOWANCE for gcai-ml-test from the
+ * Netlify API at runtime, then spawns test-m1-e2e-live.mjs with these values
+ * as transient process environment variables.
+ *
+ * Neither secret is printed, logged, or written to disk. The child process is
+ * launched without --env-file so local .env values cannot override what the
+ * deployed function actually uses.
+ *
+ * Usage:
+ *   node --env-file=.env scripts/run-m1-e2e.mjs
+ */
+
+import { spawn }         from 'child_process';
+import readline          from 'readline';
+import path              from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const SITE_ID   = '84a86f7f-ebfd-4543-b94a-16cbb4d4c62e';
+
+// ── Require NETLIFY_AUTH_TOKEN ────────────────────────────────────────────────
+
+const AUTH_TOKEN = process.env.NETLIFY_AUTH_TOKEN;
+if (!AUTH_TOKEN) {
+  console.error('Missing NETLIFY_AUTH_TOKEN.');
+  console.error('Run: node --env-file=.env scripts/run-m1-e2e.mjs');
+  process.exit(1);
+}
+
+// ── Fetch site info ───────────────────────────────────────────────────────────
+
+console.log('Fetching gcai-ml-test site info from Netlify API...');
+const siteRes = await fetch(`https://api.netlify.com/api/v1/sites/${SITE_ID}`, {
+  headers: { Authorization: `Bearer ${AUTH_TOKEN}` }
+});
+if (!siteRes.ok) {
+  console.error(`Netlify API error fetching site (${siteRes.status}). Check NETLIFY_AUTH_TOKEN.`);
+  process.exit(1);
+}
+const { account_id: accountId, name: siteName } = await siteRes.json();
+console.log(`Site confirmed: ${siteName}`);
+
+// ── Fetch env var helper ──────────────────────────────────────────────────────
+
+async function fetchNetlifyEnv(varName) {
+  const res = await fetch(
+    `https://api.netlify.com/api/v1/accounts/${accountId}/env/${varName}?site_id=${SITE_ID}`,
+    { headers: { Authorization: `Bearer ${AUTH_TOKEN}` } }
+  );
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    console.error(`Netlify API error fetching ${varName} (${res.status}): ${body}`);
+    process.exit(1);
+  }
+  const envData = await res.json();
+  const values  = Array.isArray(envData.values) ? envData.values : [];
+  const entry   = values.find(v => v.context === 'all')
+                || values.find(v => v.context === 'production')
+                || values[0];
+  if (!entry?.value) {
+    console.error(`${varName} has no value in the Netlify environment for gcai-ml-test.`);
+    console.error(`Contexts available: ${values.map(v => v.context).join(', ') || 'none'}`);
+    process.exit(1);
+  }
+  return { value: entry.value, context: entry.context };
+}
+
+// ── Retrieve secrets from Netlify ─────────────────────────────────────────────
+
+const jwtEntry      = await fetchNetlifyEnv('JWT_SECRET');
+const allowEntry    = await fetchNetlifyEnv('MGR_AI_MONTHLY_ALLOWANCE');
+
+// Values retrieved. Contexts logged; values never printed.
+console.log(`JWT_SECRET retrieved (context: ${jwtEntry.context}, not printed).`);
+console.log(`MGR_AI_MONTHLY_ALLOWANCE retrieved (context: ${allowEntry.context}, not printed).`);
+
+// ── Interactive prompt helper ─────────────────────────────────────────────────
+
+function prompt(question) {
+  return new Promise(resolve => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    rl.question(question, ans => { rl.close(); resolve(ans.trim()); });
+  });
+}
+
+function requireTTY(label) {
+  if (!process.stdin.isTTY) {
+    console.error(`${label} not set and no TTY available.`);
+    process.exit(1);
+  }
+}
+
+// ── Collect NETLIFY_SITE_PASSWORD ─────────────────────────────────────────────
+
+let sitePassword = process.env.NETLIFY_SITE_PASSWORD ?? '';
+if (!sitePassword) {
+  requireTTY('NETLIFY_SITE_PASSWORD');
+  sitePassword = await prompt('gcai-ml-test site password: ');
+  if (!sitePassword) {
+    console.error('Site password is required. Aborting.');
+    process.exit(1);
+  }
+}
+
+// ── Collect P1_BASE_URL ───────────────────────────────────────────────────────
+
+let baseUrl = (process.env.P1_BASE_URL ?? '').replace(/\/$/, '');
+if (!baseUrl) {
+  requireTTY('P1_BASE_URL');
+  baseUrl = (await prompt('Deploy preview URL for gcai-ml-test branch: ')).replace(/\/$/, '');
+  if (!baseUrl) {
+    console.error('Deploy preview URL is required. Aborting.');
+    process.exit(1);
+  }
+}
+
+// ── Build child environment ───────────────────────────────────────────────────
+
+const childEnv = {
+  ...process.env,
+  JWT_SECRET:                jwtEntry.value,
+  MGR_AI_MONTHLY_ALLOWANCE:  allowEntry.value,
+  NETLIFY_SITE_ID:           SITE_ID,
+  NETLIFY_SITE_PASSWORD:     sitePassword,
+  P1_BASE_URL:               baseUrl,
+};
+
+console.log('\nLaunching test-m1-e2e-live.mjs...\n');
+
+const child = spawn(
+  process.execPath,
+  [path.join(__dirname, 'test-m1-e2e-live.mjs')],
+  { env: childEnv, stdio: 'inherit' }
+);
+
+child.on('close', code => { process.exitCode = code ?? 0; });

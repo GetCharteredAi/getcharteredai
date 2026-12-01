@@ -152,7 +152,7 @@ function loadHandler({
   };
   require.cache[BLOBS_PATH] = {
     id: BLOBS_PATH, filename: BLOBS_PATH, loaded: true,
-    exports: { getStore: makeGetStore({ agreement, rosterActive, rosterEntry }) }
+    exports: { getStore: makeGetStore({ agreement, rosterActive, rosterEntry }), connectLambda: () => {} }
   };
   return require(HANDLER_PATH).handler;
 }

@@ -1,5 +1,4 @@
 [build]
-  command   = "node scripts/p1-redis-connectivity-check.mjs"
   base      = "."
   publish   = "public"
   functions = "netlify/functions"

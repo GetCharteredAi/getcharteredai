@@ -12,6 +12,12 @@
 [functions]
   node_bundler = "esbuild"
 
+[functions."ai-manager-coach"]
+  included_files = ["netlify/functions/manager-lessons-data.json"]
+
+[functions."get-manager-lesson"]
+  included_files = ["netlify/functions/manager-lessons-data.json"]
+
 [functions."ai-tutor"]
   included_files = ["scripts/professional-knowledge-register.md"]
 

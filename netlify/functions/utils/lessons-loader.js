@@ -7,7 +7,23 @@
 const fs   = require('fs');
 const path = require('path');
 
-const DEFAULT_DATA_PATH = path.join(__dirname, '..', 'manager-lessons-data.json');
+// Under esbuild bundling __dirname is the bundle root (/var/task on Lambda),
+// so the __dirname-relative path resolves incorrectly. process.cwd() is the
+// project root in both local-dev and Lambda contexts and is tried first.
+function _resolveDefaultPath() {
+  const rel = 'netlify/functions/manager-lessons-data.json';
+  const { existsSync } = require('fs');
+  const candidates = [
+    path.resolve(process.cwd(), rel),
+    path.join(__dirname, '..', 'manager-lessons-data.json'),
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+  return candidates[0];
+}
+
+const DEFAULT_DATA_PATH = _resolveDefaultPath();
 
 class LessonsLoadError extends Error {
   constructor(message, cause) {

@@ -98,46 +98,46 @@ exports.handler = async (event) => {
   if (!tokenUuid || !UUID_RE.test(tokenUuid)) return err(401, 'Malformed claim token');
   if (!employerKey || !UUID_RE.test(employerKey)) return err(401, 'Malformed claim token');
 
-  // Atomic single-use claim — first request wins; concurrent requests return 409.
+  // All reads first — confirm the invite is present and all gates are open.
+  const mgrInviteStore = getMgrInviteStore();
+  const inviteRecord   = await mgrInviteStore.get(tokenUuid, { type: 'json' });
+  if (!inviteRecord) return err(409, 'This invitation has already been used');
+
+  const agreementStore = getAgreementStore();
+  const agreement      = await agreementStore.get(employerKey, { type: 'json' });
+  if (!agreement)               return err(403, 'Employer agreement not found');
+  if (!agreement.serviceActive) return err(403, 'Employer agreement is not active');
+  if (new Date(agreement.serviceExpiresAt) <= new Date()) return err(403, 'Employer agreement has expired');
+
+  const rosterStore = getRosterStore();
+  const rosterKey   = `${employerKey}/${Buffer.from(email).toString('base64url')}`;
+  const rosterEntry = await rosterStore.get(rosterKey, { type: 'json' });
+  if (!rosterEntry || !rosterEntry.active) return err(403, 'Manager is not on the active roster');
+
+  // Atomic single-use claim — written only after all checks pass.
+  // Concurrent requests that also passed the checks above will lose this race and get 409.
   const claimStore  = getClaimMarkerStore();
   const claimResult = await claimStore.setJSON(tokenUuid, {
     claimedAt:         new Date().toISOString(),
     safeToDeleteAfter: new Date(invitePayload.expires).toISOString()
   }, { onlyIfNew: true });
-  if (!claimResult.modified) {
-    return err(409, 'This invitation has already been used');
+  if (!claimResult.modified) return err(409, 'This invitation has already been used');
+
+  // Update roster — on failure, roll back the claim marker so the manager can retry.
+  try {
+    await rosterStore.setJSON(rosterKey, { ...rosterEntry, claimedAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+  } catch (e) {
+    console.error('[p1-mgr-claim] Roster update failed — rolling back claim marker:', e.message);
+    try { await claimStore.delete(tokenUuid); } catch (e2) {
+      console.error('[p1-mgr-claim] Claim marker rollback failed:', e2.message);
+    }
+    return err(500, 'Server error — your invitation is still valid, please try again');
   }
 
-  // Confirm the invite record still exists in the invite store (belt-and-suspenders).
-  const mgrInviteStore = getMgrInviteStore();
-  const inviteRecord   = await mgrInviteStore.get(tokenUuid, { type: 'json' });
-  if (!inviteRecord) {
-    // Claim marker is set but invite record is gone — treat as already used.
-    return err(409, 'This invitation has already been used');
-  }
-
-  // Check agreement is active before issuing a long-lived token.
-  const agreementStore = getAgreementStore();
-  const agreement      = await agreementStore.get(employerKey, { type: 'json' });
-  if (!agreement)              return err(403, 'Employer agreement not found');
-  if (!agreement.serviceActive) return err(403, 'Employer agreement is not active');
-  if (new Date(agreement.serviceExpiresAt) <= new Date()) return err(403, 'Employer agreement has expired');
-
-  // Check manager is still on the active roster.
-  const rosterStore = getRosterStore();
-  const rosterKey   = `${employerKey}/${Buffer.from(email).toString('base64url')}`;
-  const rosterEntry = await rosterStore.get(rosterKey, { type: 'json' });
-  if (!rosterEntry || !rosterEntry.active) {
-    return err(403, 'Manager is not on the active roster');
-  }
-
-  // Record claimedAt on roster entry
-  await rosterStore.setJSON(rosterKey, { ...rosterEntry, claimedAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
-
-  // Delete the invite record — it is consumed
-  await mgrInviteStore.delete(tokenUuid);
-
-  // Issue 30-day manager-learning JWT
+  // Issue the token before deleting the invite. This ensures the manager receives
+  // their token even if the invite deletion subsequently fails at the network level
+  // (phantom delete: server completes the delete but the response is lost). The claim
+  // marker written above prevents the invite from ever being reused regardless.
   const learningPayload = {
     role:        'manager-learning',
     email,
@@ -147,6 +147,14 @@ exports.handler = async (event) => {
   let learningToken;
   try { learningToken = generateToken(learningPayload); }
   catch { return err(500, 'Server configuration error'); }
+
+  // Delete the invite record — best-effort cleanup. If this fails, the orphaned invite
+  // cannot be re-used because the claim marker above already occupies the tokenUuid slot.
+  try {
+    await mgrInviteStore.delete(tokenUuid);
+  } catch (e) {
+    console.error('[p1-mgr-claim] Invite deletion failed — orphaned invite will not be re-usable:', e.message);
+  }
 
   console.log(`[p1-mgr-claim] Issued manager-learning token for ${email} under ${employerKey}`);
 

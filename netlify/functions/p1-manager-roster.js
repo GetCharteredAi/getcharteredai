@@ -86,7 +86,7 @@ function verifyToken(token) {
   if (sig !== hmacSig && sig !== legacySig) return null;
   try {
     const payload = JSON.parse(Buffer.from(tokenData, 'base64').toString('utf8'));
-    if (payload.expires && Date.now() > payload.expires) return null;
+    if (typeof payload.expires !== 'number' || !isFinite(payload.expires) || Date.now() >= payload.expires) return null;
     return payload;
   } catch { return null; }
 }

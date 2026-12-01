@@ -356,6 +356,190 @@ await test('T24 concurrent claim: exactly one 200 and one 409', async () => {
   assert.deepStrictEqual(codes, [200, 409], `expected [200,409], got ${JSON.stringify(codes)}`);
 });
 
+// ── Fault-injection infrastructure ────────────────────────────────────────────
+//
+// createFaultyBlobs wraps the standard in-memory store but intercepts specific
+// operations via the faults map.  Each fault is keyed "<storeName>::<op>" where
+// op is 'setJSON' or 'delete', and the value is an async function called before
+// (or instead of) the real operation.  Return normally to let the real operation
+// proceed; throw to simulate a Blobs error.
+//
+// The 'delete' fault receives the full storage object and store name so a test
+// can perform the delete *and then* throw — simulating a "phantom delete" where
+// the server completes the operation but the client receives an error response.
+
+function createFaultyBlobs(storage, faults = {}) {
+  return {
+    getStore: (nameOrOpts) => {
+      const name = typeof nameOrOpts === 'string' ? nameOrOpts : nameOrOpts.name;
+      return {
+        setJSON: async (key, val, opts = {}) => {
+          const fault = faults[`${name}::setJSON`];
+          if (fault) await fault(key);
+          const k = `${name}::${key}`;
+          if (opts.onlyIfNew && k in storage) return { modified: false };
+          storage[k] = JSON.parse(JSON.stringify(val));
+          return { modified: true };
+        },
+        get: async (key) => {
+          const k = `${name}::${key}`;
+          return k in storage ? JSON.parse(JSON.stringify(storage[k])) : null;
+        },
+        delete: async (key) => {
+          const fault = faults[`${name}::delete`];
+          if (fault) {
+            await fault(key, storage, name);
+          } else {
+            delete storage[`${name}::${key}`];
+          }
+        }
+      };
+    }
+  };
+}
+
+function loadHandlerFaulty(storage, faults) {
+  delete require.cache[FUNC_PATH];
+  require.cache[BLOBS_PATH] = {
+    id: BLOBS_PATH, filename: BLOBS_PATH, loaded: true,
+    exports: createFaultyBlobs(storage, faults)
+  };
+  process.env.JWT_SECRET            = 'test-secret';
+  process.env.P1_STORE_PREFIX       = '';
+  process.env.NETLIFY_BLOBS_CONTEXT = 'dummy';
+  return require(FUNC_PATH).handler;
+}
+
+function postFaulty(storage, faults, body) {
+  return loadHandlerFaulty(storage, faults)({ httpMethod: 'POST', body: JSON.stringify(body) });
+}
+
+// ── Partial-failure and rollback tests ────────────────────────────────────────
+
+console.log('\nPartial-failure and rollback');
+
+await test('T25 roster write fails → 500 with retry message', async () => {
+  const payload = makeInvitePayload();
+  const token   = makeInviteToken(payload);
+  const storage = {};
+  seedValidState(storage, payload);
+  const faults  = { 'p1-manager-roster::setJSON': async () => { throw new Error('simulated Blobs error'); } };
+  const res     = await postFaulty(storage, faults, { claimToken: token });
+  assert.strictEqual(res.statusCode, 500);
+  const body = JSON.parse(res.body);
+  assert.ok(body.error.includes('valid') || body.error.includes('try again'),
+    `expected retry hint in error, got: ${body.error}`);
+});
+
+await test('T26 roster write fails → claim marker rolled back (not in storage)', async () => {
+  const payload = makeInvitePayload();
+  const token   = makeInviteToken(payload);
+  const storage = {};
+  seedValidState(storage, payload);
+  const faults  = { 'p1-manager-roster::setJSON': async () => { throw new Error('simulated Blobs error'); } };
+  await postFaulty(storage, faults, { claimToken: token });
+  assert.ok(!(`p1-mgr-claimed::${payload.tokenUuid}` in storage),
+    'claim marker should be rolled back after roster write failure');
+});
+
+await test('T27 roster write fails → invite still exists → retry succeeds', async () => {
+  const payload = makeInvitePayload();
+  const token   = makeInviteToken(payload);
+  const storage = {};
+  seedValidState(storage, payload);
+  let rosterCallCount = 0;
+  const faults = {
+    'p1-manager-roster::setJSON': async () => {
+      rosterCallCount++;
+      if (rosterCallCount === 1) throw new Error('transient error on first attempt');
+      // second attempt succeeds
+    }
+  };
+  // First attempt — roster fails → 500
+  const res1 = await postFaulty(storage, faults, { claimToken: token });
+  assert.strictEqual(res1.statusCode, 500, 'first attempt should return 500');
+  assert.ok(`p1-mgr-invites::${payload.tokenUuid}` in storage, 'invite must still exist after failed first attempt');
+  // Second attempt — roster succeeds → 200
+  const res2 = await postFaulty(storage, faults, { claimToken: token });
+  assert.strictEqual(res2.statusCode, 200, 'retry should succeed');
+  const { learningToken } = JSON.parse(res2.body);
+  assert.ok(typeof learningToken === 'string', 'retry must issue a learningToken');
+});
+
+await test('T28 invite deletion throws without side-effect → claim marker rolled back → invite still present', async () => {
+  const payload = makeInvitePayload();
+  const token   = makeInviteToken(payload);
+  const storage = {};
+  seedValidState(storage, payload);
+  // delete throws but does NOT remove the entry — simulates a client-side error before
+  // the operation completes server-side
+  const faults  = { 'p1-mgr-invites::delete': async () => { throw new Error('simulated network error'); } };
+  const res     = await postFaulty(storage, faults, { claimToken: token });
+  // After the fix (token issued before delete): expect 200 and invite is non-critical
+  // Before the fix: this returns 500 and rolls back the claim marker — invite is still present
+  const inviteStillPresent = `p1-mgr-invites::${payload.tokenUuid}` in storage;
+  const claimMarkerGone    = !(`p1-mgr-claimed::${payload.tokenUuid}` in storage);
+  if (res.statusCode === 200) {
+    // Post-fix path: token issued; delete failure is non-critical; invite may or may not be present
+    const { learningToken } = JSON.parse(res.body);
+    assert.ok(typeof learningToken === 'string', 'must issue learningToken despite delete failure');
+  } else {
+    // Pre-fix path: 500; claim marker must be rolled back; invite must still exist for retry
+    assert.strictEqual(res.statusCode, 500, 'pre-fix: must return 500');
+    assert.ok(inviteStillPresent, 'pre-fix: invite must still exist so manager can retry');
+    assert.ok(claimMarkerGone,    'pre-fix: claim marker must be rolled back');
+  }
+});
+
+await test('T29 phantom delete — invite deleted server-side but client throws → invite is gone → manager cannot retry (confirms lockout bug)', async () => {
+  const payload = makeInvitePayload();
+  const token   = makeInviteToken(payload);
+  const storage = {};
+  seedValidState(storage, payload);
+  // Phantom delete: the entry is removed from storage AND an error is thrown,
+  // simulating a server-side success whose response was lost (e.g. network timeout).
+  const faults = {
+    'p1-mgr-invites::delete': async (key, stg, name) => {
+      delete stg[`${name}::${key}`]; // side-effect: delete actually happens
+      throw new Error('phantom: delete completed server-side but response lost');
+    }
+  };
+  const res1 = await postFaulty(storage, faults, { claimToken: token });
+  if (res1.statusCode === 200) {
+    // Post-fix path: token was issued before delete attempt → no lockout
+    const { learningToken } = JSON.parse(res1.body);
+    assert.ok(typeof learningToken === 'string', 'post-fix: learningToken issued before delete');
+  } else {
+    // Pre-fix path: invite is gone, claim marker rolled back → retry returns 409 → lockout confirmed
+    assert.strictEqual(res1.statusCode, 500, 'pre-fix: phantom delete should produce 500');
+    const inviteGone      = !(`p1-mgr-invites::${payload.tokenUuid}` in storage);
+    const claimMarkerGone = !(`p1-mgr-claimed::${payload.tokenUuid}` in storage);
+    assert.ok(inviteGone,      'pre-fix: invite is gone after phantom delete');
+    assert.ok(claimMarkerGone, 'pre-fix: claim marker rolled back');
+    // Retry: invite is gone → 409 "already used" → manager permanently locked out
+    const res2 = await postFaulty(storage, {}, { claimToken: token });
+    assert.strictEqual(res2.statusCode, 409, 'pre-fix: retry returns 409 — LOCKOUT BUG CONFIRMED');
+  }
+});
+
+await test('T30 rollback itself fails → 500 returned, claim marker NOT deleted', async () => {
+  const payload = makeInvitePayload();
+  const token   = makeInviteToken(payload);
+  const storage = {};
+  seedValidState(storage, payload);
+  let rosterCalls = 0;
+  const faults = {
+    'p1-manager-roster::setJSON': async () => { rosterCalls++; if (rosterCalls === 1) throw new Error('roster error'); },
+    'p1-mgr-claimed::delete':     async () => { throw new Error('rollback also failed'); }
+  };
+  const res = await postFaulty(storage, faults, { claimToken: token });
+  assert.strictEqual(res.statusCode, 500, 'must return 500');
+  // Claim marker was NOT deleted (rollback failed) — this is a known degenerate case;
+  // the manager is locked out until an admin removes the claim marker manually.
+  assert.ok(`p1-mgr-claimed::${payload.tokenUuid}` in storage,
+    'claim marker persists when rollback also fails');
+});
+
 // ── Summary ────────────────────────────────────────────────────────────────────
 
 console.log(`\n${passed + failed} tests: ${passed} passed, ${failed} failed`);

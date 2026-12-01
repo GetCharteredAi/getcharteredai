@@ -25,6 +25,14 @@ try {
 // fields before sending to the client.
 // Throws if any topic or section fails structural validation — the caller returns 503
 // so a corrupt data file is never silently truncated into a partial client response.
+// Explicit allowlists — only these fields reach the browser.
+// Topic: id, title, published (already filtered to true by loadPublishedTopics), sections.
+// Section: fields needed by the frontend for all current sectionTypes (content, practice, reflect).
+// Any field not listed here — including practiceCharacter (AI system prompt), _stage,
+// _draft, _note, or any future server-only addition — is silently excluded.
+const TOPIC_FIELDS   = new Set(['id', 'title', 'published', 'sections']);
+const SECTION_FIELDS = new Set(['sectionType', 'stageLabel', 'body', 'practicePrompt', 'reflectionPrompt']);
+
 function toClientTopics(topics) {
   for (const t of topics) {
     if (!t || typeof t !== 'object' || typeof t.id !== 'string' ||
@@ -41,10 +49,15 @@ function toClientTopics(topics) {
       }
     }
   }
-  return topics.map(topic => ({
-    ...topic,
-    sections: topic.sections.map(({ practiceCharacter: _pc, ...rest }) => rest)
-  }));
+  return topics.map(topic => {
+    const clientTopic = Object.fromEntries(
+      Object.entries(topic).filter(([k]) => TOPIC_FIELDS.has(k))
+    );
+    clientTopic.sections = topic.sections.map(section =>
+      Object.fromEntries(Object.entries(section).filter(([k]) => SECTION_FIELDS.has(k)))
+    );
+    return clientTopic;
+  });
 }
 
 const HEADERS = {

@@ -8,6 +8,7 @@
     "p1:test-upload": "node scripts/p1-test-upload.mjs"
   },
   "dependencies": {
+    "@upstash/redis": "^1.41.1",
     "dompurify": "3.4.16",
     "marked": "18.0.14"
   },

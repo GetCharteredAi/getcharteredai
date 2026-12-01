@@ -61,7 +61,14 @@ function getRedis() {
 async function checkAndReserveCredit(key, allowed, expireAt) {
   const redis = getRedis();
   const result = await redis.eval(RESERVE_LUA, [key], [String(allowed), String(expireAt)]);
-  return Number(result);
+  const n = Number(result);
+  // Lua contract: returns -1 (limit reached) or a positive integer (new counter value).
+  // Zero is never a valid return. Reject anything outside that set so an unexpected SDK
+  // response fails closed rather than silently granting a credit.
+  if (!Number.isInteger(n) || (n !== -1 && n < 1)) {
+    throw new Error(`checkAndReserveCredit: unexpected result from Redis eval (expected -1 or ≥1, got ${result})`);
+  }
+  return n;
 }
 
 /**

@@ -185,6 +185,33 @@ nav{position:sticky;top:0;z-index:100;background:rgba(11,12,28,.97);backdrop-fil
 /* Timestamp */
 .timestamp{text-align:right;padding:10px 40px;font-size:11px;color:#94a3b8}
 
+/* Manager roster section */
+.roster-section{padding:56px 40px;border-top:1px solid var(--border);background:var(--white)}
+.roster-section-inner{max-width:960px;margin:0 auto}
+.roster-add{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;align-items:flex-start}
+.roster-input{flex:1;min-width:200px;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:var(--f);color:var(--navy);outline:none}
+.roster-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.roster-btn{padding:10px 20px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:var(--f);cursor:pointer;white-space:nowrap}
+.roster-btn:hover{background:#1d4ed8}
+.roster-btn:disabled{opacity:.5;cursor:not-allowed}
+.roster-btn-sm{padding:5px 12px;background:#fff;color:#ef4444;border:1px solid #fca5a5;border-radius:6px;font-size:12px;font-weight:600;font-family:var(--f);cursor:pointer}
+.roster-btn-sm:hover{background:#fef2f2}
+.roster-table{width:100%;border-collapse:collapse}
+.roster-table th{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 0 10px;text-align:left;border-bottom:1.5px solid var(--border)}
+.roster-table td{padding:13px 0;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle}
+.roster-table tr:last-child td{border-bottom:none}
+.roster-email{color:var(--navy);font-weight:500}
+.roster-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.roster-badge-active{background:#d1fae5;color:#065f46}
+.roster-badge-inactive{background:#f1f5f9;color:var(--muted)}
+.roster-badge-pending{background:#fef3c7;color:#92400e}
+.roster-added{font-size:12px;color:var(--muted)}
+.roster-state{font-size:13px;color:var(--muted);padding:16px 0;font-style:italic}
+.roster-err{font-size:13px;color:#ef4444;padding:6px 0}
+.roster-ok{font-size:13px;color:#065f46;padding:6px 0}
+@media(max-width:900px){.roster-section{padding-left:20px;padding-right:20px}}
+@media(max-width:600px){.roster-table td:last-child{display:none}}
+
 /* Footer */
 footer{background:var(--bg);border-top:1px solid var(--border);padding:28px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
 .footer-brand{font-family:var(--fh);font-size:14px;font-weight:700;color:var(--navy)}
@@ -229,6 +256,8 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:28px 40px
     <p class="state-title">Loading overview&hellip;</p>
   </div>
 </div>
+
+<div id="roster-wrap"></div>
 
 <footer>
   <div class="footer-brand">Get Chartered <span>AI</span></div>
@@ -830,6 +859,11 @@ function renderDashboard(apiResponse) {
 
   app.innerHTML = html;
   if (computing) scheduleNextPoll();
+
+  // Populate the roster section once per page load — only if the token carries an employerKey.
+  // Uses a sibling div (#roster-wrap) so it is never cleared by dashboard re-renders.
+  const token = readToken();
+  initRosterSection(token);
 }
 
 // ── Load ──────────────────────────────────────────────────────────────────────
@@ -878,6 +912,166 @@ async function loadDashboard(silent) {
 }
 
 document.addEventListener('DOMContentLoaded', () => loadDashboard(false));
+
+// ── Manager roster ────────────────────────────────────────────────────────────
+
+function decodeToken(token) {
+  try {
+    const lastDot = token.lastIndexOf('.');
+    if (lastDot === -1) return null;
+    return JSON.parse(atob(token.slice(0, lastDot)));
+  } catch { return null; }
+}
+
+let _rosterInitialised = false;
+
+async function initRosterSection(token) {
+  if (_rosterInitialised) return;
+  const payload = token ? decodeToken(token) : null;
+  if (!payload || !payload.employerKey) return;  // old token format — skip silently
+  _rosterInitialised = true;
+
+  const wrap = document.getElementById('roster-wrap');
+  if (!wrap) return;
+
+  wrap.innerHTML = `
+    <div class="roster-section">
+      <div class="roster-section-inner">
+        <span class="eyebrow">Manager Access</span>
+        <h2 class="section-title">Manager Learning</h2>
+        <p class="section-sub">Invite managers to access learning resources for your team. Each invitation is personal and expires in 7 days.</p>
+        <div class="roster-add">
+          <input type="email" id="roster-email" class="roster-input" placeholder="Manager email address" autocomplete="off">
+          <button class="roster-btn" onclick="addManager()">Invite manager</button>
+        </div>
+        <div id="roster-msg"></div>
+        <div id="roster-list"><p class="roster-state">Loading managers&hellip;</p></div>
+      </div>
+    </div>`;
+
+  loadRosterList(token, payload.employerKey);
+}
+
+async function loadRosterList(token, employerKey) {
+  const list = document.getElementById('roster-list');
+  if (!list) return;
+  try {
+    const res = await fetch('/.netlify/functions/p1-manager-roster', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, action: 'list' })
+    });
+    if (!res.ok) {
+      list.innerHTML = `<p class="roster-err">Could not load managers (${res.status}). Please refresh.</p>`;
+      return;
+    }
+    const { managers } = await res.json();
+    renderRosterList(managers || [], token, employerKey);
+  } catch {
+    list.innerHTML = `<p class="roster-err">Could not connect. Please check your connection and try again.</p>`;
+  }
+}
+
+function renderRosterList(managers, token, employerKey) {
+  const list = document.getElementById('roster-list');
+  if (!list) return;
+  if (!managers.length) {
+    list.innerHTML = `<p class="roster-state">No managers invited yet. Enter an email address above to send an invitation.</p>`;
+    return;
+  }
+  const rows = managers.map(m => {
+    const badge = m.claimedAt
+      ? `<span class="roster-badge roster-badge-active">Active</span>`
+      : m.active
+        ? `<span class="roster-badge roster-badge-pending">Invitation sent</span>`
+        : `<span class="roster-badge roster-badge-inactive">Access removed</span>`;
+    const removeBtn = m.active
+      ? `<button class="roster-btn-sm" onclick="removeManager('${e(m.email)}')">Remove</button>`
+      : '';
+    const added = m.addedAt ? new Date(m.addedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    return `<tr>
+      <td class="roster-email">${e(m.email)}</td>
+      <td>${badge}</td>
+      <td class="roster-added">${added}</td>
+      <td>${removeBtn}</td>
+    </tr>`;
+  }).join('');
+  list.innerHTML = `
+    <table class="roster-table">
+      <thead><tr>
+        <th>Email</th><th>Status</th><th>Added</th><th></th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  // Store for re-use in add/remove callbacks
+  list.dataset.token      = token;
+  list.dataset.employerKey = employerKey;
+}
+
+async function addManager() {
+  const input   = document.getElementById('roster-email');
+  const msgDiv  = document.getElementById('roster-msg');
+  const list    = document.getElementById('roster-list');
+  const token   = readToken();
+  if (!input || !msgDiv || !list || !token) return;
+
+  const email = input.value.trim();
+  if (!email || !email.includes('@')) {
+    msgDiv.innerHTML = `<p class="roster-err">Please enter a valid email address.</p>`;
+    return;
+  }
+
+  const btn = document.querySelector('.roster-btn');
+  if (btn) btn.disabled = true;
+  msgDiv.innerHTML = '';
+
+  try {
+    const res = await fetch('/.netlify/functions/p1-manager-roster', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, action: 'add', email })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      msgDiv.innerHTML = `<p class="roster-err">${e(data.error || 'Could not invite manager. Please try again.')}</p>`;
+    } else {
+      input.value = '';
+      msgDiv.innerHTML = `<p class="roster-ok">Invitation sent to ${e(email)}.</p>`;
+      // Reload list to reflect new entry
+      const payload = decodeToken(token);
+      if (payload?.employerKey) loadRosterList(token, payload.employerKey);
+    }
+  } catch {
+    msgDiv.innerHTML = `<p class="roster-err">Could not connect. Please try again.</p>`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function removeManager(email) {
+  const token   = readToken();
+  const msgDiv  = document.getElementById('roster-msg');
+  if (!token || !msgDiv) return;
+  if (!confirm(`Remove access for ${email}?`)) return;
+
+  try {
+    const res = await fetch('/.netlify/functions/p1-manager-roster', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, action: 'remove', email })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      msgDiv.innerHTML = `<p class="roster-err">${e(data.error || 'Could not remove manager. Please try again.')}</p>`;
+    } else {
+      msgDiv.innerHTML = `<p class="roster-ok">Access removed for ${e(email)}.</p>`;
+      const payload = decodeToken(token);
+      if (payload?.employerKey) loadRosterList(token, payload.employerKey);
+    }
+  } catch {
+    msgDiv.innerHTML = `<p class="roster-err">Could not connect. Please try again.</p>`;
+  }
+}
 </script>
 </body>
 </html>

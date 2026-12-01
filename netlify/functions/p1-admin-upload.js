@@ -8,6 +8,7 @@ const PREFIX = process.env.P1_STORE_PREFIX ? `${process.env.P1_STORE_PREFIX}-` :
 
 const FROM = 'Get Chartered AI <info@getcharteredai.com>';
 const VALID_EMPLOYMENT_TYPES = ['graduate', 'apprentice', 'other'];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const CANDIDATE_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;   // 30 days
 const EMPLOYER_TOKEN_TTL_MS  = 365 * 24 * 60 * 60 * 1000;  // 365 days
 
@@ -35,6 +36,12 @@ function getInviteStore() {
   return process.env.NETLIFY_BLOBS_CONTEXT
     ? getStore(`${PREFIX}p1-invites`)
     : getStore({ name: `${PREFIX}p1-invites`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
+}
+
+function getAgreementStore() {
+  return process.env.NETLIFY_BLOBS_CONTEXT
+    ? getStore(`${PREFIX}p1-employer-agreements`)
+    : getStore({ name: `${PREFIX}p1-employer-agreements`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
 }
 
 function generateToken(payload) {
@@ -127,7 +134,7 @@ exports.handler = async (event) => {
   try { body = JSON.parse(event.body); }
   catch { return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: 'Invalid JSON body' }) }; }
 
-  const { adminSecret, csvContent } = body;
+  const { adminSecret, csvContent, employerKey: suppliedEmployerKey } = body;
 
   if (!adminSecret || adminSecret.trim() !== (process.env.P1_ADMIN_SECRET || '').trim()) {
     return { statusCode: 403, headers: HEADERS, body: JSON.stringify({ error: 'Forbidden' }) };
@@ -168,6 +175,32 @@ exports.handler = async (event) => {
   }
 
   // All rows valid — proceed
+
+  // Resolve employerKey: use the supplied stable UUID or generate a new one for this cohort.
+  let employerKey;
+  if (suppliedEmployerKey !== undefined) {
+    if (typeof suppliedEmployerKey !== 'string' || !UUID_RE.test(suppliedEmployerKey)) {
+      return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: 'employerKey must be a valid UUID' }) };
+    }
+    employerKey = suppliedEmployerKey;
+
+    // When a stable employerKey is supplied, verify its agreement exists and is active
+    // before creating any sessions. Cohort upload does not create or authorise agreements;
+    // that is done separately via p1-employer-agreement-write.
+    const agreementStore = getAgreementStore();
+    const agreement = await agreementStore.get(employerKey, { type: 'json' });
+    if (!agreement) {
+      return { statusCode: 400, headers: HEADERS, body: JSON.stringify({
+        error: `No employer agreement found for employerKey ${employerKey}. Create one via p1-employer-agreement-write before uploading.`
+      }) };
+    }
+    if (!agreement.serviceActive) {
+      return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: 'Employer agreement is not active' }) };
+    }
+  } else {
+    employerKey = crypto.randomUUID();
+  }
+
   const cohortId = crypto.randomUUID();
   const firmName = validRows[0].firmname;
   const employerContactEmail = validRows[0].employeremail;
@@ -189,6 +222,7 @@ exports.handler = async (event) => {
       schemaVersion: 'benchmark-v1',
       sessionId,
       cohortId,
+      employerKey,
       firmName: row.firmname,
       candidateEmail: row.candidateemail,
       managerEmail: row.manageremail,
@@ -260,12 +294,13 @@ exports.handler = async (event) => {
   await cohortStore.setJSON(`${cohortId}/sessions`, sessionIds);
 
   const existingIndex = await cohortStore.get('index', { type: 'json' }) || [];
-  existingIndex.push({ cohortId, firmName, employerContactEmail, status: 'active', createdAt: now });
+  existingIndex.push({ cohortId, employerKey, firmName, employerContactEmail, status: 'active', createdAt: now });
   await cohortStore.setJSON('index', existingIndex);
 
   // Employer invite token
   const employerPayload = {
     cohortId,
+    employerKey,
     role: 'employer',
     email: employerContactEmail,
     expires: now + EMPLOYER_TOKEN_TTL_MS
@@ -302,6 +337,7 @@ exports.handler = async (event) => {
     body: JSON.stringify({
       success: true,
       cohortId,
+      employerKey,
       firmName,
       sessionsCreated: sessionIds.length
     })

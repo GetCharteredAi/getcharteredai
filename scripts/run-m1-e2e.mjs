@@ -74,10 +74,14 @@ async function fetchNetlifyEnv(varName) {
 
 const jwtEntry      = await fetchNetlifyEnv('JWT_SECRET');
 const allowEntry    = await fetchNetlifyEnv('MGR_AI_MONTHLY_ALLOWANCE');
+const upstashUrl    = await fetchNetlifyEnv('UPSTASH_REDIS_REST_URL');
+const upstashToken  = await fetchNetlifyEnv('UPSTASH_REDIS_REST_TOKEN');
 
 // Values retrieved. Contexts logged; values never printed.
 console.log(`JWT_SECRET retrieved (context: ${jwtEntry.context}, not printed).`);
 console.log(`MGR_AI_MONTHLY_ALLOWANCE retrieved (context: ${allowEntry.context}, not printed).`);
+console.log(`UPSTASH_REDIS_REST_URL retrieved (context: ${upstashUrl.context}, not printed).`);
+console.log(`UPSTASH_REDIS_REST_TOKEN retrieved (context: ${upstashToken.context}, not printed).`);
 
 // ── Interactive prompt helper ─────────────────────────────────────────────────
 
@@ -125,6 +129,8 @@ const childEnv = {
   ...process.env,
   JWT_SECRET:                jwtEntry.value,
   MGR_AI_MONTHLY_ALLOWANCE:  allowEntry.value,
+  UPSTASH_REDIS_REST_URL:    upstashUrl.value,
+  UPSTASH_REDIS_REST_TOKEN:  upstashToken.value,
   NETLIFY_SITE_ID:           SITE_ID,
   NETLIFY_SITE_PASSWORD:     sitePassword,
   P1_BASE_URL:               baseUrl,

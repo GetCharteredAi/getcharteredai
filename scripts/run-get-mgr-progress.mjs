@@ -4,9 +4,10 @@
  * Runner for test-get-mgr-progress.mjs (37 live completion-tracking tests).
  *
  * Fetches JWT_SECRET for gcai-ml-test from the Netlify API at runtime.
- * P1_ADMIN_SECRET and NETLIFY_SITE_PASSWORD are accepted from the environment
- * (.env) or via silent no-echo prompts — the Netlify Env Vars API returns
- * masked values for is_secret=true variables.
+ * P1_ADMIN_SECRET, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN and
+ * NETLIFY_SITE_PASSWORD are accepted from the environment (.env) or via
+ * silent no-echo prompts — the Netlify Env Vars API returns masked values
+ * for is_secret=true variables.
  * No credential is printed, logged, or written to disk.
  *
  * Target: gcai-ml-test (84a86f7f-ebfd-4543-b94a-16cbb4d4c62e)
@@ -78,6 +79,12 @@ async function fetchNetlifyEnv(varName) {
 const jwtEntry = await fetchNetlifyEnv('JWT_SECRET');
 console.log(`JWT_SECRET retrieved (context: ${jwtEntry.context}, not printed).`);
 
+// UPSTASH credentials are is_secret:true in Netlify; API returns masked values.
+const redisUrl   = await resolveSecret('UPSTASH_REDIS_REST_URL',   v => v.startsWith('https://'));
+console.log('UPSTASH_REDIS_REST_URL ready (not printed).');
+const redisToken = await resolveSecret('UPSTASH_REDIS_REST_TOKEN', v => v.length > 20);
+console.log('UPSTASH_REDIS_REST_TOKEN ready (not printed).');
+
 // ── Prompt helpers ────────────────────────────────────────────────────────────
 
 function requireTTY(label) {
@@ -100,6 +107,20 @@ function readSecret(label) {
     rl._writeToOutput = s => { if (s === label) process.stdout.write(s); };
     rl.question(label, val => { process.stdout.write('\n'); rl.close(); resolve(val); });
   });
+}
+
+// Checks process.env first (shell export), then prompts silently via TTY.
+// Values never reach stdout, disk, or any log.
+async function resolveSecret(varName, validator) {
+  const fromEnv = (process.env[varName] || '').trim();
+  if (fromEnv && validator(fromEnv)) return fromEnv;
+  requireTTY(varName);
+  const val = (await readSecret(`${varName}: `)).trim();
+  if (!validator(val)) {
+    console.error(`Invalid value for ${varName}. Aborting.`);
+    process.exit(1);
+  }
+  return val;
 }
 
 // ── Collect P1_ADMIN_SECRET ───────────────────────────────────────────────────
@@ -143,11 +164,13 @@ console.log(`\nTarget URL: ${baseUrl}`);
 
 const childEnv = {
   ...process.env,
-  JWT_SECRET:            jwtEntry.value,
-  P1_ADMIN_SECRET:       adminSecret,
-  NETLIFY_SITE_ID:       SITE_ID,
-  NETLIFY_SITE_PASSWORD: sitePassword,
-  P1_BASE_URL:           baseUrl,
+  JWT_SECRET:                jwtEntry.value,
+  P1_ADMIN_SECRET:           adminSecret,
+  UPSTASH_REDIS_REST_URL:    redisUrl,
+  UPSTASH_REDIS_REST_TOKEN:  redisToken,
+  NETLIFY_SITE_ID:           SITE_ID,
+  NETLIFY_SITE_PASSWORD:     sitePassword,
+  P1_BASE_URL:               baseUrl,
 };
 
 console.log('Launching test-get-mgr-progress.mjs...\n');

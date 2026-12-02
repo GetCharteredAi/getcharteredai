@@ -12,10 +12,12 @@
  *   Group 5 — issue-token (employer JWT issuance via agreement-write)
  *
  * Required env vars:
- *   JWT_SECRET           — must match Netlify env for target site
- *   P1_ADMIN_SECRET      — admin secret for p1-employer-agreement-write
- *   NETLIFY_AUTH_TOKEN   — personal access token with Blobs access
- *   NETLIFY_SITE_ID      — must equal 84a86f7f-ebfd-4543-b94a-16cbb4d4c62e
+ *   JWT_SECRET               — must match Netlify env for target site
+ *   P1_ADMIN_SECRET          — admin secret for p1-employer-agreement-write
+ *   NETLIFY_AUTH_TOKEN       — personal access token with Blobs access
+ *   NETLIFY_SITE_ID          — must equal 84a86f7f-ebfd-4543-b94a-16cbb4d4c62e
+ *   UPSTASH_REDIS_REST_URL   — Upstash Redis URL for gcai-ml-test
+ *   UPSTASH_REDIS_REST_TOKEN — Upstash Redis token for gcai-ml-test
  *
  * Optional:
  *   P1_BASE_URL           — deploy preview URL (prompted if absent)
@@ -27,6 +29,7 @@
  */
 
 import { getStore } from '@netlify/blobs';
+import { Redis }    from '@upstash/redis';
 import crypto       from 'crypto';
 import readline     from 'readline';
 
@@ -53,6 +56,13 @@ if (!JWT_SECRET || !NETLIFY_AUTH_TOKEN || !P1_ADMIN_SECRET) {
   console.error('Missing required env vars: JWT_SECRET, NETLIFY_AUTH_TOKEN, P1_ADMIN_SECRET');
   process.exit(1);
 }
+
+if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
+  console.error('Missing required env vars: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN');
+  process.exit(1);
+}
+
+const redis = new Redis({ url: process.env.UPSTASH_REDIS_REST_URL, token: process.env.UPSTASH_REDIS_REST_TOKEN });
 
 // ── Resolve URL ───────────────────────────────────────────────────────────────
 
@@ -150,7 +160,6 @@ function assert(label, condition, detail = '') {
 // ── Setup ─────────────────────────────────────────────────────────────────────
 
 const agreementStore = makeStore('p1-employer-agreements');
-const progressStore  = makeStore('p1-mgr-progress');
 
 const EMP1_KEY   = crypto.randomUUID();
 const EMP2_KEY   = crypto.randomUUID();
@@ -174,8 +183,8 @@ await createAgreement(EMP1_KEY);
 await createAgreement(EMP2_KEY);
 
 // EMP1 EMAIL1: complete module with firstExchangeAt included to verify it is never exposed
-const progressKey1 = `${EMP1_KEY}/${EMAIL1_B64}/${TOPIC_ID}`;
-await progressStore.setJSON(progressKey1, {
+const progressKey1 = `mgr:progress:${EMP1_KEY}:${EMAIL1_B64}:${TOPIC_ID}`;
+await redis.set(progressKey1, {
   topicId: TOPIC_ID, email: EMAIL1, employerKey: EMP1_KEY,
   sections: {
     '0': { completedAt: NOW },
@@ -190,8 +199,8 @@ await progressStore.setJSON(progressKey1, {
 });
 
 // EMP2 EMAIL2: in-progress (1 section complete, no module completion)
-const progressKey2 = `${EMP2_KEY}/${EMAIL2_B64}/${TOPIC_ID}`;
-await progressStore.setJSON(progressKey2, {
+const progressKey2 = `mgr:progress:${EMP2_KEY}:${EMAIL2_B64}:${TOPIC_ID}`;
+await redis.set(progressKey2, {
   topicId: TOPIC_ID, email: EMAIL2, employerKey: EMP2_KEY,
   sections: { '0': { completedAt: NOW } },
   moduleCompletedAt: null,
@@ -360,8 +369,8 @@ console.log('\nCleaning up test fixtures...');
 await Promise.allSettled([
   agreementStore.delete(EMP1_KEY),
   agreementStore.delete(EMP2_KEY),
-  progressStore.delete(progressKey1),
-  progressStore.delete(progressKey2)
+  redis.del(progressKey1),
+  redis.del(progressKey2)
 ]);
 console.log('Cleanup complete.\n');
 

@@ -4,6 +4,9 @@
  * Runner for test-manager-mark-progress.mjs (34 live completion-tracking tests).
  *
  * Fetches JWT_SECRET for gcai-ml-test from the Netlify API at runtime.
+ * UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are is_secret:true in Netlify
+ * and cannot be retrieved via API; they are accepted from the shell environment or
+ * via silent interactive prompt (paste from Netlify dashboard > Environment variables).
  * NETLIFY_SITE_PASSWORD is accepted from the environment (.env) or via prompt.
  * No credential is printed, logged, or written to disk.
  *
@@ -73,14 +76,17 @@ async function fetchNetlifyEnv(varName) {
 
 // ── Retrieve JWT_SECRET from Netlify ──────────────────────────────────────────
 
-const jwtEntry        = await fetchNetlifyEnv('JWT_SECRET');
+const jwtEntry = await fetchNetlifyEnv('JWT_SECRET');
 console.log(`JWT_SECRET retrieved (context: ${jwtEntry.context}, not printed).`);
 
-const redisUrlEntry   = await fetchNetlifyEnv('UPSTASH_REDIS_REST_URL');
-console.log(`UPSTASH_REDIS_REST_URL retrieved (context: ${redisUrlEntry.context}, not printed).`);
+// UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are is_secret:true in Netlify —
+// the API intentionally returns masked values and there is no supported retrieval path.
+// resolveSecret() checks the shell environment first, then falls back to a silent prompt.
+const redisUrl   = await resolveSecret('UPSTASH_REDIS_REST_URL',   v => v.startsWith('https://'));
+console.log('UPSTASH_REDIS_REST_URL ready (not printed).');
 
-const redisTokenEntry = await fetchNetlifyEnv('UPSTASH_REDIS_REST_TOKEN');
-console.log(`UPSTASH_REDIS_REST_TOKEN retrieved (context: ${redisTokenEntry.context}, not printed).`);
+const redisToken = await resolveSecret('UPSTASH_REDIS_REST_TOKEN', v => v.length > 20);
+console.log('UPSTASH_REDIS_REST_TOKEN ready (not printed).');
 
 // ── Prompt helpers ────────────────────────────────────────────────────────────
 
@@ -104,6 +110,20 @@ function readSecret(label) {
     rl._writeToOutput = s => { if (s === label) process.stdout.write(s); };
     rl.question(label, val => { process.stdout.write('\n'); rl.close(); resolve(val); });
   });
+}
+
+// Checks process.env first (shell export), then prompts silently via TTY.
+// Values never reach stdout, disk, or any log.
+async function resolveSecret(varName, validator) {
+  const fromEnv = (process.env[varName] || '').trim();
+  if (fromEnv && validator(fromEnv)) return fromEnv;
+  requireTTY(varName);
+  const val = (await readSecret(`${varName}: `)).trim();
+  if (!validator(val)) {
+    console.error(`Invalid value for ${varName}. Aborting.`);
+    process.exit(1);
+  }
+  return val;
 }
 
 // ── Collect NETLIFY_SITE_PASSWORD ─────────────────────────────────────────────
@@ -133,8 +153,8 @@ console.log(`\nTarget URL: ${baseUrl}`);
 const childEnv = {
   ...process.env,
   JWT_SECRET:                jwtEntry.value,
-  UPSTASH_REDIS_REST_URL:    redisUrlEntry.value,
-  UPSTASH_REDIS_REST_TOKEN:  redisTokenEntry.value,
+  UPSTASH_REDIS_REST_URL:    redisUrl,
+  UPSTASH_REDIS_REST_TOKEN:  redisToken,
   NETLIFY_SITE_ID:           SITE_ID,
   NETLIFY_SITE_PASSWORD:     sitePassword,
   P1_BASE_URL:               baseUrl,

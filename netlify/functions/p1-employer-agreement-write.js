@@ -129,5 +129,34 @@ exports.handler = async (event) => {
     return { statusCode: 200, headers: HEADERS, body: JSON.stringify(record) };
   }
 
-  return err(400, 'action must be create, update or get');
+  // ── Issue-token ───────────────────────────────────────────────────────────────
+  // Issues a short-lived employer JWT for authenticated API access (e.g. get-mgr-progress).
+  // Default TTL is 7 days. Maximum is 30 days. Does not issue 365-day tokens.
+  if (action === 'issue-token') {
+    if (!employerKey || !UUID_RE.test(employerKey)) return err(400, 'Valid employerKey UUID is required');
+
+    const record = await store.get(employerKey, { type: 'json' });
+    if (!record) return err(404, 'Agreement not found');
+    if (!record.serviceActive) return err(403, 'Employer agreement is not active');
+
+    const ttlDays = typeof body.ttlDays === 'number' && Number.isInteger(body.ttlDays)
+      ? body.ttlDays
+      : 7;
+    if (ttlDays < 1 || ttlDays > 30) return err(400, 'ttlDays must be between 1 and 30');
+
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) return err(500, 'Server configuration error');
+
+    const expires     = Date.now() + ttlDays * 24 * 60 * 60 * 1000;
+    const tokenPayload = { role: 'employer', employerKey, expires };
+    const tokenData   = Buffer.from(JSON.stringify(tokenPayload)).toString('base64');
+    const sig         = crypto.createHmac('sha256', jwtSecret).update(tokenData).digest('base64url');
+    const token       = `${tokenData}.${sig}`;
+    const expiresAt   = new Date(expires).toISOString();
+
+    console.log(`[p1-agreement] Issued ${ttlDays}-day employer token for ${employerKey}`);
+    return { statusCode: 200, headers: HEADERS, body: JSON.stringify({ token, expiresAt }) };
+  }
+
+  return err(400, 'action must be create, update, get or issue-token');
 };

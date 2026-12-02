@@ -193,6 +193,8 @@ async function fetchTopics() {
       showView('view-topics-empty');
       return;
     }
+    topicProgress = (data.progress && typeof data.progress === 'object') ? data.progress : {};
+    allTopics     = data.topics;
     renderTopicList(data.topics);
     showView('view-topics-list');
   } catch {
@@ -214,13 +216,48 @@ function renderTopicList(topics) {
     titleEl.className = 'topic-card-title';
     titleEl.textContent = topic.title;
     const ctaEl = document.createElement('span');
-    ctaEl.className = 'topic-card-cta';
-    ctaEl.textContent = 'Start →';
+    const prog = topicProgress[topic.id];
+    if (prog && prog.moduleCompletedAt) {
+      const dateStr = new Date(prog.moduleCompletedAt).toLocaleDateString('en-GB', {
+        day: 'numeric', month: 'short', year: 'numeric'
+      });
+      ctaEl.className = 'topic-card-cta topic-card-status--complete';
+      ctaEl.textContent = '✓ Complete — ' + dateStr;
+    } else if (prog && prog.startedAt) {
+      const sectionsComplete = Object.values(prog.sections || {}).filter(s => s && s.completedAt).length;
+      ctaEl.className = 'topic-card-cta topic-card-status--progress';
+      ctaEl.textContent = 'In progress · ' + sectionsComplete + ' of ' + topic.sections.length;
+    } else {
+      ctaEl.className = 'topic-card-cta';
+      ctaEl.textContent = 'Start →';
+    }
     card.appendChild(titleEl);
     card.appendChild(ctaEl);
     card.addEventListener('click', () => openTopicDetail(topic));
     grid.appendChild(card);
   });
+}
+
+function updateTopicCard(topicId) {
+  const card = document.querySelector('[data-topic-id="' + topicId + '"]');
+  if (!card) return;
+  const ctaEl = card.querySelector('.topic-card-cta');
+  if (!ctaEl) return;
+  const prog = topicProgress[topicId];
+  if (!prog) return;
+  if (prog.moduleCompletedAt) {
+    const dateStr = new Date(prog.moduleCompletedAt).toLocaleDateString('en-GB', {
+      day: 'numeric', month: 'short', year: 'numeric'
+    });
+    ctaEl.className = 'topic-card-cta topic-card-status--complete';
+    ctaEl.textContent = '✓ Complete — ' + dateStr;
+  } else if (prog.startedAt) {
+    const topicData = allTopics.find(t => t.id === topicId);
+    const totalSections = topicData ? topicData.sections.length : '?';
+    const sectionsComplete = Object.values(prog.sections || {}).filter(s => s && s.completedAt).length;
+    ctaEl.className = 'topic-card-cta topic-card-status--progress';
+    ctaEl.textContent = 'In progress · ' + sectionsComplete + ' of ' + totalSections;
+  }
 }
 
 // ── Topic detail ──────────────────────────────────────────────────────────────
@@ -246,21 +283,51 @@ function renderSection(section, sectionIndex, topic) {
   const panelId = topic.id + '_' + sectionIndex;
   const block = document.createElement('div');
   block.className = 'section-block';
+  block.id = 'section-block-' + topic.id + '-' + sectionIndex;
 
   if (section.sectionType === 'content') {
+    const isComplete = !!(topicProgress[topic.id] &&
+      topicProgress[topic.id].sections &&
+      topicProgress[topic.id].sections[String(sectionIndex)] &&
+      topicProgress[topic.id].sections[String(sectionIndex)].completedAt);
+    const stageText = section.stageLabel || 'Learning content';
     const label = document.createElement('p');
-    label.className = 'section-label';
-    label.textContent = section.stageLabel || 'Learning content';
+    label.id = 'section-label-' + topic.id + '-' + sectionIndex;
+    if (isComplete) {
+      label.className = 'section-label section-label--complete';
+      label.textContent = '✓ ' + stageText;
+    } else {
+      label.className = 'section-label';
+      label.textContent = stageText;
+    }
     block.appendChild(label);
     const body = document.createElement('div');
     body.className = 'section-body prose';
     body.innerHTML = sanitiseHtml(section.body || '');
     block.appendChild(body);
+    if (!isComplete) {
+      const continueBtn = document.createElement('button');
+      continueBtn.className = 'btn-continue';
+      continueBtn.textContent = 'Continue →';
+      continueBtn.addEventListener('click', () => markContentComplete(continueBtn, label, topic, sectionIndex));
+      block.appendChild(continueBtn);
+    }
 
   } else if (section.sectionType === 'practice') {
+    const isComplete = !!(topicProgress[topic.id] &&
+      topicProgress[topic.id].sections &&
+      topicProgress[topic.id].sections[String(sectionIndex)] &&
+      topicProgress[topic.id].sections[String(sectionIndex)].completedAt);
+    const stageText = section.stageLabel || 'Practise with Michael';
     const label = document.createElement('p');
-    label.className = 'section-label section-label--michael';
-    label.textContent = section.stageLabel || 'Practise with Michael';
+    label.id = 'section-label-' + topic.id + '-' + sectionIndex;
+    if (isComplete) {
+      label.className = 'section-label section-label--complete';
+      label.textContent = '✓ ' + stageText;
+    } else {
+      label.className = 'section-label section-label--michael';
+      label.textContent = stageText;
+    }
     block.appendChild(label);
     if (section.practicePrompt) {
       const prompt = document.createElement('p');
@@ -269,11 +336,25 @@ function renderSection(section, sectionIndex, topic) {
       block.appendChild(prompt);
     }
     block.appendChild(createConversationPanel(panelId, topic.id, sectionIndex, 'practice'));
+    panelState[panelId].sectionLabelEl       = label;
+    panelState[panelId].sectionLabelOriginal = stageText;
 
   } else if (section.sectionType === 'reflect') {
+    const isModuleComplete = !!(topicProgress[topic.id] && topicProgress[topic.id].moduleCompletedAt);
+    const hasFirstExchange = !!(topicProgress[topic.id] &&
+      topicProgress[topic.id].sections &&
+      topicProgress[topic.id].sections[String(sectionIndex)] &&
+      topicProgress[topic.id].sections[String(sectionIndex)].firstExchangeAt);
+    const stageText = section.stageLabel || 'Reflect with Michael';
     const label = document.createElement('p');
-    label.className = 'section-label section-label--michael';
-    label.textContent = section.stageLabel || 'Reflect with Michael';
+    label.id = 'section-label-' + topic.id + '-' + sectionIndex;
+    if (isModuleComplete) {
+      label.className = 'section-label section-label--complete';
+      label.textContent = '✓ ' + stageText;
+    } else {
+      label.className = 'section-label section-label--michael';
+      label.textContent = stageText;
+    }
     block.appendChild(label);
     if (section.reflectionPrompt) {
       const prompt = document.createElement('p');
@@ -282,6 +363,19 @@ function renderSection(section, sectionIndex, topic) {
       block.appendChild(prompt);
     }
     block.appendChild(createConversationPanel(panelId, topic.id, sectionIndex, 'coach'));
+    panelState[panelId].sectionLabelEl       = label;
+    panelState[panelId].sectionLabelOriginal = stageText;
+    if (!isModuleComplete) {
+      const completeBtn = document.createElement('button');
+      completeBtn.className = 'btn-complete-module';
+      completeBtn.textContent = 'Complete module';
+      completeBtn.disabled = !hasFirstExchange;
+      completeBtn.addEventListener('click', () => runCompleteModule(completeBtn, label, topic, sectionIndex));
+      block.appendChild(completeBtn);
+      panelState[panelId].completeBtnEl = completeBtn;
+    } else {
+      block.appendChild(createCompleteBanner(topicProgress[topic.id].moduleCompletedAt));
+    }
   }
 
   return block;
@@ -291,6 +385,10 @@ function renderSection(section, sectionIndex, topic) {
 
 const panelState = {};
 let loadingCounter = 0;
+
+// ── Progress state — populated from get-manager-lesson response ───────────────
+let topicProgress = {};
+let allTopics     = [];
 
 // ── Conversation panel ────────────────────────────────────────────────────────
 
@@ -475,6 +573,10 @@ async function callMichael(panelId, topicId, sectionIndex, mode, endPracticeFlag
         const endBtn = document.getElementById('end-practice-' + panelId);
         if (endBtn) endBtn.hidden = false;
       }
+      if (mode === 'coach') {
+        const completeBtn = panelState[panelId] && panelState[panelId].completeBtnEl;
+        if (completeBtn && completeBtn.disabled) completeBtn.disabled = false;
+      }
       setSendDisabled(panelId, false);
     }
 
@@ -529,6 +631,9 @@ async function runEndPractice(panelId, topicId, sectionIndex) {
     panelState[panelId].practiceEnded = true;
     disableConvInput(panelId);
     showDebrief(panelId, data.text || '');
+    // The section label updates on the next session load once get-manager-lesson
+    // confirms the backend write. No persistent state is set here — the debrief
+    // content is the evidence of practice, not a frontend flag.
 
   } catch {
     removeLoadingIndicator(loadingId);
@@ -549,6 +654,98 @@ function showDebrief(panelId, text) {
   content.innerHTML = renderMarkdown(text);
   area.appendChild(heading);
   area.appendChild(content);
+}
+
+// ── Progress API helpers ──────────────────────────────────────────────────────
+
+async function markContentComplete(btn, labelEl, topic, sectionIndex) {
+  btn.disabled = true;
+  const token = storedToken();
+  if (!token) { handleExpiredSession(); return; }
+  try {
+    const res = await fetch('/.netlify/functions/manager-mark-progress', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ token, topicId: topic.id, sectionIndex })
+    });
+    if (res.status === 401 || res.status === 403) { handleExpiredSession(); return; }
+    if (!res.ok) { btn.disabled = false; return; }
+    const data = await res.json();
+    btn.hidden = true;
+    const original = labelEl.textContent;
+    labelEl.className = 'section-label section-label--complete';
+    labelEl.textContent = '✓ ' + original;
+    if (!topicProgress[topic.id])            topicProgress[topic.id] = {};
+    if (!topicProgress[topic.id].sections)   topicProgress[topic.id].sections = {};
+    topicProgress[topic.id].sections[String(sectionIndex)] = {
+      completedAt: data.completedAt || new Date().toISOString()
+    };
+    if (!topicProgress[topic.id].startedAt) topicProgress[topic.id].startedAt = new Date().toISOString();
+    updateTopicCard(topic.id);
+    const nextBlock = document.getElementById('section-block-' + topic.id + '-' + (sectionIndex + 1));
+    if (nextBlock) nextBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch {
+    btn.disabled = false;
+  }
+}
+
+async function runCompleteModule(btn, labelEl, topic, sectionIndex) {
+  btn.disabled = true;
+  const token = storedToken();
+  if (!token) { handleExpiredSession(); return; }
+  try {
+    const res = await fetch('/.netlify/functions/manager-mark-progress', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ token, topicId: topic.id, sectionIndex, markModuleComplete: true })
+    });
+    if (res.status === 401 || res.status === 403) { handleExpiredSession(); return; }
+    if (res.status === 409) {
+      btn.disabled = false;
+      let msg = 'Could not confirm your completion. Please try again.';
+      try {
+        const d = await res.json();
+        const first = Array.isArray(d.missingSections) && d.missingSections[0];
+        if (first) {
+          if (first.reason === 'no-reflection-exchange') {
+            msg = 'Your reflection exchange was not saved yet — please wait a moment and try again.';
+          } else if (first.reason === 'practice-not-complete') {
+            msg = 'The practice section was not saved — try reloading the page, then complete the module.';
+          } else if (first.reason === 'not-marked-complete') {
+            msg = 'One or more sections above are not yet complete — scroll up and click Continue on each one.';
+          }
+        }
+      } catch {}
+      const note = document.createElement('p');
+      note.className = 'progress-save-retry';
+      note.textContent = msg;
+      btn.parentElement.insertBefore(note, btn);
+      setTimeout(() => { if (note.parentElement) note.remove(); }, 7000);
+      return;
+    }
+    if (!res.ok) { btn.disabled = false; return; }
+    const data = await res.json();
+    btn.hidden = true;
+    const original = labelEl.textContent;
+    labelEl.className = 'section-label section-label--complete';
+    labelEl.textContent = '✓ ' + original;
+    if (!topicProgress[topic.id]) topicProgress[topic.id] = {};
+    topicProgress[topic.id].moduleCompletedAt = data.moduleCompletedAt;
+    updateTopicCard(topic.id);
+    btn.parentElement.appendChild(createCompleteBanner(data.moduleCompletedAt));
+  } catch {
+    btn.disabled = false;
+  }
+}
+
+function createCompleteBanner(completedAt) {
+  const banner = document.createElement('div');
+  banner.className = 'module-complete-banner';
+  const dateStr = new Date(completedAt).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric'
+  });
+  banner.textContent = 'Module complete — ' + dateStr;
+  return banner;
 }
 
 // ── Message rendering helpers ─────────────────────────────────────────────────
@@ -809,5 +1006,14 @@ if (typeof module !== 'undefined') {
     _storeToken:              storeToken,
     _clearToken:              clearToken,
     _isTokenValid:            isTokenValid,
+    _markContentComplete:     markContentComplete,
+    _runCompleteModule:       runCompleteModule,
+    _createCompleteBanner:    createCompleteBanner,
+    _updateTopicCard:         updateTopicCard,
+    _renderSection:           renderSection,
+    _renderTopicList:         renderTopicList,
+    _getTopicProgress:        () => topicProgress,
+    _setTopicProgress:        (p) => { topicProgress = p; },
+    _setAllTopics:            (t) => { allTopics = t; },
   };
 }

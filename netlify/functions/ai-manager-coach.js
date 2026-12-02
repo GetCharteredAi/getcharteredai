@@ -54,6 +54,12 @@ function getRosterStore() {
     : getStore({ name: `${PREFIX}p1-manager-roster`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
 }
 
+function getProgressStore() {
+  return process.env.NETLIFY_BLOBS_CONTEXT
+    ? getStore(`${PREFIX}p1-mgr-progress`)
+    : getStore({ name: `${PREFIX}p1-mgr-progress`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
+}
+
 // ── Token verification ────────────────────────────────────────────────────────
 
 function verifyToken(token) {
@@ -327,9 +333,9 @@ exports.handler = async (event) => {
   }
 
   // AI call with credit refund on failure
+  let aiText;
   try {
-    const text = await callClaude(systemPrompt, messages, maxTokens);
-    return { statusCode: 200, headers: HEADERS, body: JSON.stringify({ text }) };
+    aiText = await callClaude(systemPrompt, messages, maxTokens);
   } catch (e) {
     try { await refundCredit(creditKey); } catch { console.error('[ai-manager-coach] AI credit refund failed'); }
     if (e.code === 'RATE_LIMITED')    return err(503, 'AI service temporarily unavailable. Please try again in a moment.');
@@ -337,4 +343,41 @@ exports.handler = async (event) => {
     console.error('[ai-manager-coach] callClaude error:', e.message);
     return err(500, 'Michael is not available right now. Please try again.');
   }
+
+  // Best-effort progress write — failure is non-fatal and must never affect the 200 response.
+  // isDebrief:  confirmed successful debrief → record practice section completedAt
+  // coach mode: first successful reflect exchange → record firstExchangeAt (gate for module completion)
+  const progressKey = `${employerKey}/${email64}/${topicId}`;
+  try {
+    const progNow       = new Date().toISOString();
+    const progressStore = getProgressStore();
+    const existing      = await progressStore.get(progressKey, { type: 'json' });
+    const existingSect  = existing?.sections?.[String(sectionIndex)];
+    const updatedSect   = { ...(existingSect || {}) };
+    let shouldWrite     = false;
+
+    if (isDebrief && !existingSect?.completedAt) {
+      updatedSect.completedAt = progNow;
+      shouldWrite = true;
+    } else if (mode === 'coach' && !existingSect?.firstExchangeAt) {
+      updatedSect.firstExchangeAt = progNow;
+      shouldWrite = true;
+    }
+
+    if (shouldWrite) {
+      await progressStore.setJSON(progressKey, {
+        topicId,
+        email,
+        employerKey,
+        sections:          { ...(existing?.sections || {}), [String(sectionIndex)]: updatedSect },
+        moduleCompletedAt: existing?.moduleCompletedAt || null,
+        startedAt:         existing?.startedAt || progNow,
+        updatedAt:         progNow
+      });
+    }
+  } catch (e) {
+    console.warn('[ai-manager-coach] Progress write failed (non-fatal):', e.message);
+  }
+
+  return { statusCode: 200, headers: HEADERS, body: JSON.stringify({ text: aiText }) };
 };

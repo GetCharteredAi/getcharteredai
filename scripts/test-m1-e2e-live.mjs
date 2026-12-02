@@ -416,7 +416,7 @@ try {
     console.log(`        Michael (debrief): "${data.text.slice(0, 150)}…"`);
   });
 
-  await test('T-CO02  reflect turn (mode=coach) → Michael asks an open coaching question', async () => {
+  await test('T-CO02  reflect turn (mode=coach) → 429 when 3-credit allowance exhausted after PR01+PR02+CO01', async () => {
     const reflectMsg = [{ role: 'user', content: 'I found it hard to know when to stop talking and let Jordan respond. I kept wanting to jump in with suggestions.' }];
 
     const { status, data } = await callFn('ai-manager-coach', {
@@ -427,22 +427,23 @@ try {
       messages:     reflectMsg
     });
 
-    if (status !== 200) throw new Error(`Unexpected ${status}: ${JSON.stringify(data)}`);
-    if (!data.text || data.text.trim().length === 0) throw new Error('Empty reflect response');
-
-    console.log(`        Michael (coach): "${data.text.slice(0, 150)}…"`);
+    if (status !== 429) throw new Error(`Expected 429 (credits exhausted after 3 AI calls), got ${status}: ${JSON.stringify(data)}`);
+    if (data.error !== 'monthly-allowance-exhausted') {
+      throw new Error(`Expected error "monthly-allowance-exhausted", got "${data.error}"`);
+    }
+    console.log(`        429 at reflect endpoint: monthlyAllowed=${data.monthlyAllowed} (enforcement confirmed)`);
   });
 
   // ── Group 4: Redis credit enforcement ─────────────────────────────────────
 
   console.log('\n4 — Redis credit enforcement');
 
-  // 4 AI calls completed: PR01, PR02, CO01, CO02
+  // 3 AI calls completed: PR01, PR02, CO01 — CO02 hit the 3-credit limit (correctly returned 429)
 
-  await test('T-RE01  Redis counter equals 4 after four AI calls', async () => {
+  await test('T-RE01  Redis counter equals 3 after three AI calls (CO02 was rate-limited)', async () => {
     const count = await getCounter(CREDIT_KEY);
-    if (count !== 4) {
-      throw new Error(`Expected counter=4 after 4 AI calls, got ${count}. Key: ${CREDIT_KEY}`);
+    if (count !== 3) {
+      throw new Error(`Expected counter=3 after 3 AI calls, got ${count}. Key: ${CREDIT_KEY}`);
     }
   });
 

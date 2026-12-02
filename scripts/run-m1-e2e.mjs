@@ -4,12 +4,12 @@
  * Runner for test-m1-e2e-live.mjs.
  *
  * Fetches JWT_SECRET and MGR_AI_MONTHLY_ALLOWANCE for gcai-ml-test from the
- * Netlify API at runtime, then spawns test-m1-e2e-live.mjs with these values
- * as transient process environment variables.
+ * Netlify API at runtime. UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN
+ * are accepted from the environment (.env) or via silent interactive prompts —
+ * the Netlify Env Vars API returns masked values for is_secret=true variables.
  *
- * Neither secret is printed, logged, or written to disk. The child process is
- * launched without --env-file so local .env values cannot override what the
- * deployed function actually uses.
+ * No credential is printed, logged, or written to disk. The child process
+ * receives all four values as transient environment variables only.
  *
  * Usage:
  *   node --env-file=.env scripts/run-m1-e2e.mjs
@@ -72,18 +72,21 @@ async function fetchNetlifyEnv(varName) {
 
 // ── Retrieve secrets from Netlify ─────────────────────────────────────────────
 
-const jwtEntry      = await fetchNetlifyEnv('JWT_SECRET');
-const allowEntry    = await fetchNetlifyEnv('MGR_AI_MONTHLY_ALLOWANCE');
-const upstashUrl    = await fetchNetlifyEnv('UPSTASH_REDIS_REST_URL');
-const upstashToken  = await fetchNetlifyEnv('UPSTASH_REDIS_REST_TOKEN');
+const jwtEntry   = await fetchNetlifyEnv('JWT_SECRET');
+const allowEntry = await fetchNetlifyEnv('MGR_AI_MONTHLY_ALLOWANCE');
 
 // Values retrieved. Contexts logged; values never printed.
 console.log(`JWT_SECRET retrieved (context: ${jwtEntry.context}, not printed).`);
 console.log(`MGR_AI_MONTHLY_ALLOWANCE retrieved (context: ${allowEntry.context}, not printed).`);
-console.log(`UPSTASH_REDIS_REST_URL retrieved (context: ${upstashUrl.context}, not printed).`);
-console.log(`UPSTASH_REDIS_REST_TOKEN retrieved (context: ${upstashToken.context}, not printed).`);
 
-// ── Interactive prompt helper ─────────────────────────────────────────────────
+// ── Prompt helpers ────────────────────────────────────────────────────────────
+
+function requireTTY(label) {
+  if (!process.stdin.isTTY) {
+    console.error(`${label} not set and no TTY available.`);
+    process.exit(1);
+  }
+}
 
 function prompt(question) {
   return new Promise(resolve => {
@@ -92,11 +95,53 @@ function prompt(question) {
   });
 }
 
-function requireTTY(label) {
-  if (!process.stdin.isTTY) {
-    console.error(`${label} not set and no TTY available.`);
+// readline in terminal mode handles echoing via _writeToOutput; overriding it
+// to emit only the prompt label suppresses all character echo.
+function readSecret(label) {
+  return new Promise(resolve => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    rl._writeToOutput = s => { if (s === label) process.stdout.write(s); };
+    rl.question(label, val => { process.stdout.write('\n'); rl.close(); resolve(val); });
+  });
+}
+
+// ── Collect Upstash credentials ───────────────────────────────────────────────
+// The Netlify Env Vars API returns masked values for is_secret=true variables;
+// UPSTASH_REDIS_REST_URL and _TOKEN are both secret-typed, so they must come
+// from the caller's environment (.env) or a silent interactive prompt.
+
+let upstashRestUrl   = (process.env.UPSTASH_REDIS_REST_URL   ?? '').trim();
+let upstashRestToken = (process.env.UPSTASH_REDIS_REST_TOKEN ?? '').trim();
+
+if (!upstashRestUrl || !upstashRestToken) {
+  requireTTY('Upstash credentials');
+  console.log('\nUpstash credentials not in environment — prompting (input will not be echoed).');
+  if (!upstashRestUrl)   upstashRestUrl   = (await readSecret('Upstash REST URL:   ')).trim();
+  if (!upstashRestToken) upstashRestToken = (await readSecret('Upstash REST token: ')).trim();
+}
+
+{
+  let parsed;
+  try {
+    parsed = new URL(upstashRestUrl);
+  } catch {
+    console.error('UPSTASH_REDIS_REST_URL is not a valid URL — check the value.');
     process.exit(1);
   }
+  if (parsed.protocol !== 'https:') {
+    console.error(`UPSTASH_REDIS_REST_URL protocol is "${parsed.protocol}" — https: required.`);
+    process.exit(1);
+  }
+  if (!parsed.hostname) {
+    console.error('UPSTASH_REDIS_REST_URL has no hostname — check the value.');
+    process.exit(1);
+  }
+  console.log('UPSTASH_REDIS_REST_URL validated (https:, hostname present).');
+}
+
+if (upstashRestToken.length < 50) {
+  console.error(`UPSTASH_REDIS_REST_TOKEN appears too short (length ${upstashRestToken.length}).`);
+  process.exit(1);
 }
 
 // ── Collect NETLIFY_SITE_PASSWORD ─────────────────────────────────────────────
@@ -129,8 +174,8 @@ const childEnv = {
   ...process.env,
   JWT_SECRET:                jwtEntry.value,
   MGR_AI_MONTHLY_ALLOWANCE:  allowEntry.value,
-  UPSTASH_REDIS_REST_URL:    upstashUrl.value,
-  UPSTASH_REDIS_REST_TOKEN:  upstashToken.value,
+  UPSTASH_REDIS_REST_URL:    upstashRestUrl,
+  UPSTASH_REDIS_REST_TOKEN:  upstashRestToken,
   NETLIFY_SITE_ID:           SITE_ID,
   NETLIFY_SITE_PASSWORD:     sitePassword,
   P1_BASE_URL:               baseUrl,

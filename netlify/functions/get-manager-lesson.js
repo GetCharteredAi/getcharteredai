@@ -12,6 +12,7 @@ const PREFIX = process.env.P1_STORE_PREFIX ? `${process.env.P1_STORE_PREFIX}-` :
 // Published topics loaded at module startup; test suites inject via require.cache.
 // A LessonsLoadError is captured here and surfaced as 503 per-request rather than
 // preventing the module from loading — auth checks still work if data is unavailable.
+// Progress load failures are non-fatal: they return empty progress rather than 503.
 let publishedTopics = [];
 let topicsLoadError = null;
 try {
@@ -80,6 +81,12 @@ function getRosterStore() {
   return process.env.NETLIFY_BLOBS_CONTEXT
     ? getStore(`${PREFIX}p1-manager-roster`)
     : getStore({ name: `${PREFIX}p1-manager-roster`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
+}
+
+function getProgressStore() {
+  return process.env.NETLIFY_BLOBS_CONTEXT
+    ? getStore(`${PREFIX}p1-mgr-progress`)
+    : getStore({ name: `${PREFIX}p1-mgr-progress`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
 }
 
 // ── Crypto helpers ────────────────────────────────────────────────────────────
@@ -155,9 +162,35 @@ exports.handler = async (event) => {
     return err(503, 'Learning content is temporarily unavailable');
   }
 
+  // Load progress for this manager. Failure is non-fatal — the manager still gets
+  // their learning content; they will see incomplete progress state on this visit
+  // but no data is lost (progress persists in Blobs for the next session).
+  const email64       = Buffer.from(email).toString('base64url');
+  const progressStore = getProgressStore();
+  const progress      = {};
+  try {
+    for (const topic of publishedTopics) {
+      const record = await progressStore.get(
+        `${employerKey}/${email64}/${topic.id}`,
+        { type: 'json' }
+      );
+      if (record) {
+        // Expose only the fields the frontend needs; never expose firstExchangeAt
+        // or any server-only field to the client.
+        progress[topic.id] = {
+          sections:          record.sections || {},
+          moduleCompletedAt: record.moduleCompletedAt || null,
+          startedAt:         record.startedAt || null
+        };
+      }
+    }
+  } catch (e) {
+    console.error('[get-manager-lesson] Progress load failed (non-fatal):', e.message);
+  }
+
   return {
     statusCode: 200,
     headers: HEADERS,
-    body: JSON.stringify({ authorized: true, topics: clientTopics })
+    body: JSON.stringify({ authorized: true, topics: clientTopics, progress })
   };
 };

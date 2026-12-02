@@ -18,6 +18,9 @@
 [functions."get-manager-lesson"]
   included_files = ["netlify/functions/manager-lessons-data.json"]
 
+[functions."manager-mark-progress"]
+  included_files = ["netlify/functions/manager-lessons-data.json"]
+
 [functions."ai-tutor"]
   included_files = ["scripts/professional-knowledge-register.md"]
 

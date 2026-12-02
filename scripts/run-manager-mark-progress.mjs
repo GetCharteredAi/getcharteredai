@@ -73,8 +73,14 @@ async function fetchNetlifyEnv(varName) {
 
 // ── Retrieve JWT_SECRET from Netlify ──────────────────────────────────────────
 
-const jwtEntry = await fetchNetlifyEnv('JWT_SECRET');
+const jwtEntry        = await fetchNetlifyEnv('JWT_SECRET');
 console.log(`JWT_SECRET retrieved (context: ${jwtEntry.context}, not printed).`);
+
+const redisUrlEntry   = await fetchNetlifyEnv('UPSTASH_REDIS_REST_URL');
+console.log(`UPSTASH_REDIS_REST_URL retrieved (context: ${redisUrlEntry.context}, not printed).`);
+
+const redisTokenEntry = await fetchNetlifyEnv('UPSTASH_REDIS_REST_TOKEN');
+console.log(`UPSTASH_REDIS_REST_TOKEN retrieved (context: ${redisTokenEntry.context}, not printed).`);
 
 // ── Prompt helpers ────────────────────────────────────────────────────────────
 
@@ -126,10 +132,12 @@ console.log(`\nTarget URL: ${baseUrl}`);
 
 const childEnv = {
   ...process.env,
-  JWT_SECRET:            jwtEntry.value,
-  NETLIFY_SITE_ID:       SITE_ID,
-  NETLIFY_SITE_PASSWORD: sitePassword,
-  P1_BASE_URL:           baseUrl,
+  JWT_SECRET:                jwtEntry.value,
+  UPSTASH_REDIS_REST_URL:    redisUrlEntry.value,
+  UPSTASH_REDIS_REST_TOKEN:  redisTokenEntry.value,
+  NETLIFY_SITE_ID:           SITE_ID,
+  NETLIFY_SITE_PASSWORD:     sitePassword,
+  P1_BASE_URL:               baseUrl,
 };
 
 console.log('Launching test-manager-mark-progress.mjs...\n');

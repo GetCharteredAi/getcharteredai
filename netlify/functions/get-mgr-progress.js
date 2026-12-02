@@ -12,6 +12,7 @@
 const { getStore, connectLambda } = require('@netlify/blobs');
 const crypto = require('crypto');
 const { loadPublishedTopics } = require('./utils/lessons-loader');
+const { getProgress, scanProgressKeys } = require('./utils/redis-client');
 
 const PREFIX = process.env.P1_STORE_PREFIX ? `${process.env.P1_STORE_PREFIX}-` : '';
 const UUID_RE  = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -33,12 +34,6 @@ try {
 }
 
 // ── Store helpers ─────────────────────────────────────────────────────────────
-
-function getProgressStore() {
-  return process.env.NETLIFY_BLOBS_CONTEXT
-    ? getStore(`${PREFIX}p1-mgr-progress`)
-    : getStore({ name: `${PREFIX}p1-mgr-progress`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
-}
 
 function getAgreementStore() {
   return process.env.NETLIFY_BLOBS_CONTEXT
@@ -64,21 +59,6 @@ function verifyToken(token) {
     if (typeof payload.expires !== 'number' || !isFinite(payload.expires) || Date.now() >= payload.expires) return null;
     return payload;
   } catch { return null; }
-}
-
-// ── Pagination helper ─────────────────────────────────────────────────────────
-
-async function listAllBlobsForPrefix(store, prefix) {
-  const all = [];
-  let cursor;
-  do {
-    const result = cursor
-      ? await store.list({ prefix, cursor })
-      : await store.list({ prefix });
-    all.push(...result.blobs);
-    cursor = result.cursor;
-  } while (cursor);
-  return all;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -136,8 +116,6 @@ exports.handler = async (event) => {
   if (!agreement.serviceActive) return err(403, 'Employer agreement is not active');
   if (new Date(agreement.serviceExpiresAt) <= new Date()) return err(403, 'Employer agreement has expired');
 
-  const progressStore = getProgressStore();
-
   // ── get: single manager ───────────────────────────────────────────────────────
 
   if (action === 'get') {
@@ -145,13 +123,12 @@ exports.handler = async (event) => {
     const normalised = email.trim().toLowerCase();
     if (!EMAIL_RE.test(normalised)) return err(400, 'Invalid email address');
 
-    const email64  = Buffer.from(normalised).toString('base64url');
-    const prefix   = `${employerKey}/${email64}/`;
-    const blobs    = await listAllBlobsForPrefix(progressStore, prefix);
+    const email64 = Buffer.from(normalised).toString('base64url');
+    const keys    = await scanProgressKeys(`mgr:progress:${employerKey}:${email64}:*`);
 
     const modules = [];
-    for (const { key } of blobs) {
-      const record = await progressStore.get(key, { type: 'json' });
+    for (const key of keys) {
+      const record = await getProgress(key);
       if (record) modules.push(toModuleSummary(record));
     }
 
@@ -165,12 +142,12 @@ exports.handler = async (event) => {
   // ── list: all managers under this employer ────────────────────────────────────
 
   if (action === 'list') {
-    const blobs = await listAllBlobsForPrefix(progressStore, `${employerKey}/`);
+    const keys = await scanProgressKeys(`mgr:progress:${employerKey}:*`);
 
-    // Group by email (decoded from the key's second path segment)
+    // Group by email from the stored record
     const byEmail = new Map();
-    for (const { key } of blobs) {
-      const record = await progressStore.get(key, { type: 'json' });
+    for (const key of keys) {
+      const record = await getProgress(key);
       if (!record) continue;
       const managerEmail = record.email;
       if (!byEmail.has(managerEmail)) byEmail.set(managerEmail, []);

@@ -26,6 +26,7 @@
  */
 
 import { getStore } from '@netlify/blobs';
+import { Redis }    from '@upstash/redis';
 import crypto       from 'crypto';
 import readline     from 'readline';
 
@@ -46,6 +47,11 @@ const NETLIFY_AUTH_TOKEN = process.env.NETLIFY_AUTH_TOKEN;
 const NETLIFY_SITE_ID    = process.env.NETLIFY_SITE_ID;
 const PREFIX             = process.env.P1_STORE_PREFIX ? `${process.env.P1_STORE_PREFIX}-` : '';
 
+const redis = new Redis({
+  url:   process.env.UPSTASH_REDIS_REST_URL,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN
+});
+
 // ── Guards ────────────────────────────────────────────────────────────────────
 
 if (!NETLIFY_SITE_ID || NETLIFY_SITE_ID.trim() !== GCAI_ML_TEST_SITE_ID) {
@@ -56,6 +62,11 @@ if (!NETLIFY_SITE_ID || NETLIFY_SITE_ID.trim() !== GCAI_ML_TEST_SITE_ID) {
 
 if (!JWT_SECRET || !NETLIFY_AUTH_TOKEN) {
   console.error('Missing required env vars: JWT_SECRET, NETLIFY_AUTH_TOKEN');
+  process.exit(1);
+}
+
+if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
+  console.error('Missing required env vars: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN');
   process.exit(1);
 }
 
@@ -156,7 +167,6 @@ function assert(label, condition, detail = '') {
 
 const agreementStore = makeStore('p1-employer-agreements');
 const rosterStore    = makeStore('p1-manager-roster');
-const progressStore  = makeStore('p1-mgr-progress');
 
 const EMP1_KEY   = crypto.randomUUID();
 const EMP2_KEY   = crypto.randomUUID();
@@ -255,9 +265,10 @@ console.log('\n── Group 4: Module completion enforcement ──────�
 }
 
 // Directly write practice completedAt and reflect firstExchangeAt (simulating ai-manager-coach writes)
-const progressKey1 = `${EMP1_KEY}/${EMAIL1_B64}/${TOPIC_ID}`;
-const existing1 = await progressStore.get(progressKey1, { type: 'json' });
-await progressStore.setJSON(progressKey1, {
+const progressKey1 = `mgr:progress:${EMP1_KEY}:${EMAIL1_B64}:${TOPIC_ID}`;
+const progressKey2 = `mgr:progress:${EMP2_KEY}:${EMAIL2_B64}:${TOPIC_ID}`;
+const existing1 = await redis.get(progressKey1);
+await redis.set(progressKey1, {
   ...existing1,
   sections: {
     ...(existing1 ? existing1.sections : {}),
@@ -283,7 +294,7 @@ await progressStore.setJSON(progressKey1, {
 }
 
 // Verify stored record is correct
-const stored1 = await progressStore.get(progressKey1, { type: 'json' });
+const stored1 = await redis.get(progressKey1);
 assert('T-MMP-24 stored record has 5 sections', stored1 && Object.keys(stored1.sections || {}).length === 5, `got ${stored1 && Object.keys(stored1.sections || {}).length}`);
 assert('T-MMP-25 moduleCompletedAt in stored record', stored1 && typeof stored1.moduleCompletedAt === 'string');
 assert('T-MMP-26 reflect firstExchangeAt preserved in stored record', stored1 && stored1.sections && stored1.sections[String(R4)] && typeof stored1.sections[String(R4)].firstExchangeAt === 'string');
@@ -344,8 +355,8 @@ await Promise.allSettled([
   agreementStore.delete(EMP2_KEY),
   rosterStore.delete(`${EMP1_KEY}/${EMAIL1_B64}`),
   rosterStore.delete(`${EMP2_KEY}/${EMAIL2_B64}`),
-  progressStore.delete(`${EMP1_KEY}/${EMAIL1_B64}/${TOPIC_ID}`),
-  progressStore.delete(`${EMP2_KEY}/${EMAIL2_B64}/${TOPIC_ID}`)
+  redis.del(progressKey1),
+  redis.del(progressKey2)
 ]);
 console.log('Cleanup complete.\n');
 

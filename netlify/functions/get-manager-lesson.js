@@ -6,6 +6,7 @@
 const { getStore, connectLambda } = require('@netlify/blobs');
 const crypto = require('crypto');
 const { loadPublishedTopics } = require('./utils/lessons-loader');
+const { getProgress }         = require('./utils/redis-client');
 
 const PREFIX = process.env.P1_STORE_PREFIX ? `${process.env.P1_STORE_PREFIX}-` : '';
 
@@ -83,12 +84,6 @@ function getRosterStore() {
     : getStore({ name: `${PREFIX}p1-manager-roster`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
 }
 
-function getProgressStore() {
-  return process.env.NETLIFY_BLOBS_CONTEXT
-    ? getStore(`${PREFIX}p1-mgr-progress`)
-    : getStore({ name: `${PREFIX}p1-mgr-progress`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
-}
-
 // ── Crypto helpers ────────────────────────────────────────────────────────────
 
 function verifyToken(token) {
@@ -164,16 +159,12 @@ exports.handler = async (event) => {
 
   // Load progress for this manager. Failure is non-fatal — the manager still gets
   // their learning content; they will see incomplete progress state on this visit
-  // but no data is lost (progress persists in Blobs for the next session).
-  const email64       = Buffer.from(email).toString('base64url');
-  const progressStore = getProgressStore();
-  const progress      = {};
+  // but no data is lost (progress persists in Redis).
+  const email64  = Buffer.from(email).toString('base64url');
+  const progress = {};
   try {
     for (const topic of publishedTopics) {
-      const record = await progressStore.get(
-        `${employerKey}/${email64}/${topic.id}`,
-        { type: 'json' }
-      );
+      const record = await getProgress(`mgr:progress:${employerKey}:${email64}:${topic.id}`);
       if (record) {
         // Expose only the fields the frontend needs; never expose firstExchangeAt
         // or any server-only field to the client.

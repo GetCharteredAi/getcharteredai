@@ -10,7 +10,7 @@
  * No credential is printed, logged, or written to disk.
  *
  * Target: gcai-ml-test (84a86f7f-ebfd-4543-b94a-16cbb4d4c62e)
- * Default URL: https://test-ml-integration--gcai-ml-test.netlify.app
+ * Default URL: https://gcai-ml-test.netlify.app
  *
  * Usage:
  *   node --env-file=.env scripts/run-get-mgr-progress.mjs
@@ -23,7 +23,8 @@ import { fileURLToPath } from 'url';
 
 const __dirname   = path.dirname(fileURLToPath(import.meta.url));
 const SITE_ID     = '84a86f7f-ebfd-4543-b94a-16cbb4d4c62e';
-const DEFAULT_URL = 'https://test-ml-integration--gcai-ml-test.netlify.app';
+const DEFAULT_URL   = 'https://gcai-ml-test.netlify.app';
+const BROKEN_URL    = 'https://test-ml-integration--gcai-ml-test.netlify.app';
 
 // ── Require NETLIFY_AUTH_TOKEN ────────────────────────────────────────────────
 
@@ -131,6 +132,11 @@ if (!sitePassword) {
 // ── Resolve P1_BASE_URL ───────────────────────────────────────────────────────
 
 const baseUrl = (process.env.P1_BASE_URL ?? DEFAULT_URL).trim().replace(/\/$/, '');
+if (baseUrl === BROKEN_URL) {
+  console.error(`P1_BASE_URL is set to the old branch URL that returns "Site not found".`);
+  console.error(`Remove P1_BASE_URL from your environment or .env — the correct URL is ${DEFAULT_URL}`);
+  process.exit(1);
+}
 console.log(`\nTarget URL: ${baseUrl}`);
 
 // ── Build child environment ───────────────────────────────────────────────────

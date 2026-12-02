@@ -24,6 +24,7 @@
 const { getStore, connectLambda } = require('@netlify/blobs');
 const crypto = require('crypto');
 const { loadPublishedTopics } = require('./utils/lessons-loader');
+const { getProgress, mergeSectionProgress, setModuleComplete } = require('./utils/redis-client');
 
 const PREFIX = process.env.P1_STORE_PREFIX ? `${process.env.P1_STORE_PREFIX}-` : '';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -45,12 +46,6 @@ try {
 }
 
 // ── Store helpers ─────────────────────────────────────────────────────────────
-
-function getProgressStore() {
-  return process.env.NETLIFY_BLOBS_CONTEXT
-    ? getStore(`${PREFIX}p1-mgr-progress`, { consistency: 'strong' })
-    : getStore({ name: `${PREFIX}p1-mgr-progress`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
-}
 
 function getAgreementStore() {
   return process.env.NETLIFY_BLOBS_CONTEXT
@@ -148,10 +143,9 @@ exports.handler = async (event) => {
 
   const section      = topic.sections[sectionIndex];
   const totalSections = topic.sections.length;
-  const email64      = Buffer.from(email).toString('base64url');
-  const progressKey  = `${employerKey}/${email64}/${topicId}`;
-  const progressStore = getProgressStore();
-  const now          = new Date().toISOString();
+  const email64     = Buffer.from(email).toString('base64url');
+  const progressKey = `mgr:progress:${employerKey}:${email64}:${topicId}`;
+  const now         = new Date().toISOString();
 
   // ── Module completion ─────────────────────────────────────────────────────────
 
@@ -160,7 +154,7 @@ exports.handler = async (event) => {
       return err(400, 'markModuleComplete requires a reflect section');
     }
 
-    const record = await progressStore.get(progressKey, { type: 'json' });
+    const record = await getProgress(progressKey);
 
     // Idempotent: already complete
     if (record?.moduleCompletedAt) {
@@ -194,31 +188,14 @@ exports.handler = async (event) => {
       return err(409, 'module-requirements-not-met', { missingSections: missing });
     }
 
-    // Write completion — never overwrite an already-set completedAt on any section
-    const updatedRecord = {
-      topicId,
-      email,
-      employerKey,
-      sections: { ...(record?.sections || {}) },
-      moduleCompletedAt: now,
-      startedAt:  record?.startedAt || now,
-      updatedAt:  now
-    };
-    // Reflect section gets its completedAt here (at module close)
-    const existing4 = record?.sections?.[String(sectionIndex)] || {};
-    updatedRecord.sections[String(sectionIndex)] = {
-      ...existing4,
-      completedAt: existing4.completedAt || now
-    };
-
-    await progressStore.setJSON(progressKey, updatedRecord);
+    const finalRecord = await setModuleComplete(progressKey, String(sectionIndex), now);
 
     return {
       statusCode: 200,
       headers: HEADERS,
       body: JSON.stringify({
-        moduleCompletedAt: now,
-        sectionsComplete:  countComplete(updatedRecord.sections),
+        moduleCompletedAt: finalRecord.moduleCompletedAt,
+        sectionsComplete:  countComplete(finalRecord.sections),
         totalSections
       })
     };
@@ -239,7 +216,7 @@ exports.handler = async (event) => {
     return err(400, `Unsupported sectionType: ${section.sectionType}`);
   }
 
-  const record = await progressStore.get(progressKey, { type: 'json' });
+  const record = await getProgress(progressKey);
 
   // Idempotent — do not overwrite an already-completed section
   const existingSection = record?.sections?.[String(sectionIndex)];
@@ -256,28 +233,19 @@ exports.handler = async (event) => {
     };
   }
 
-  // Merge — preserve all other section states; never clear a completed stage
-  const updatedRecord = {
-    topicId,
-    email,
-    employerKey,
-    sections: {
-      ...(record?.sections || {}),
-      [String(sectionIndex)]: { completedAt: now }
-    },
-    moduleCompletedAt: record?.moduleCompletedAt || null,
-    startedAt:  record?.startedAt || now,
-    updatedAt:  now
-  };
-
-  await progressStore.setJSON(progressKey, updatedRecord);
+  const finalRecord = await mergeSectionProgress(
+    progressKey,
+    String(sectionIndex),
+    { completedAt: now },
+    { topicId, email, employerKey, updatedAt: now }
+  );
 
   return {
     statusCode: 200,
     headers: HEADERS,
     body: JSON.stringify({
       completedAt:      now,
-      sectionsComplete: countComplete(updatedRecord.sections),
+      sectionsComplete: countComplete(finalRecord.sections),
       totalSections
     })
   };

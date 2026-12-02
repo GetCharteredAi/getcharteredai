@@ -15,7 +15,7 @@
 
 const crypto  = require('crypto');
 const { getStore, connectLambda } = require('@netlify/blobs');
-const { checkAndReserveCredit, refundCredit } = require('./utils/redis-client');
+const { checkAndReserveCredit, refundCredit, mergeSectionProgress } = require('./utils/redis-client');
 const { callClaude, transcribeAudio }         = require('./utils/ai-providers');
 const { loadPublishedTopics }                 = require('./utils/lessons-loader');
 
@@ -52,12 +52,6 @@ function getRosterStore() {
   return process.env.NETLIFY_BLOBS_CONTEXT
     ? getStore(`${PREFIX}p1-manager-roster`)
     : getStore({ name: `${PREFIX}p1-manager-roster`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
-}
-
-function getProgressStore() {
-  return process.env.NETLIFY_BLOBS_CONTEXT
-    ? getStore(`${PREFIX}p1-mgr-progress`)
-    : getStore({ name: `${PREFIX}p1-mgr-progress`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
 }
 
 // ── Token verification ────────────────────────────────────────────────────────
@@ -347,33 +341,14 @@ exports.handler = async (event) => {
   // Best-effort progress write — failure is non-fatal and must never affect the 200 response.
   // isDebrief:  confirmed successful debrief → record practice section completedAt
   // coach mode: first successful reflect exchange → record firstExchangeAt (gate for module completion)
-  const progressKey = `${employerKey}/${email64}/${topicId}`;
+  const progressKey = `mgr:progress:${employerKey}:${email64}:${topicId}`;
   try {
-    const progNow       = new Date().toISOString();
-    const progressStore = getProgressStore();
-    const existing      = await progressStore.get(progressKey, { type: 'json' });
-    const existingSect  = existing?.sections?.[String(sectionIndex)];
-    const updatedSect   = { ...(existingSect || {}) };
-    let shouldWrite     = false;
-
-    if (isDebrief && !existingSect?.completedAt) {
-      updatedSect.completedAt = progNow;
-      shouldWrite = true;
-    } else if (mode === 'coach' && !existingSect?.firstExchangeAt) {
-      updatedSect.firstExchangeAt = progNow;
-      shouldWrite = true;
-    }
-
-    if (shouldWrite) {
-      await progressStore.setJSON(progressKey, {
-        topicId,
-        email,
-        employerKey,
-        sections:          { ...(existing?.sections || {}), [String(sectionIndex)]: updatedSect },
-        moduleCompletedAt: existing?.moduleCompletedAt || null,
-        startedAt:         existing?.startedAt || progNow,
-        updatedAt:         progNow
-      });
+    const progNow = new Date().toISOString();
+    const meta    = { topicId, email, employerKey, updatedAt: progNow };
+    if (isDebrief) {
+      await mergeSectionProgress(progressKey, String(sectionIndex), { completedAt: progNow }, meta);
+    } else if (mode === 'coach') {
+      await mergeSectionProgress(progressKey, String(sectionIndex), { firstExchangeAt: progNow }, meta);
     }
   } catch (e) {
     console.warn('[ai-manager-coach] Progress write failed (non-fatal):', e.message);

@@ -48,7 +48,7 @@ try {
 
 function getProgressStore() {
   return process.env.NETLIFY_BLOBS_CONTEXT
-    ? getStore(`${PREFIX}p1-mgr-progress`)
+    ? getStore(`${PREFIX}p1-mgr-progress`, { consistency: 'strong' })
     : getStore({ name: `${PREFIX}p1-mgr-progress`, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_AUTH_TOKEN });
 }
 

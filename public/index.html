@@ -450,6 +450,8 @@ footer{background:#0D0F1C;padding:52px 32px 32px}
 .sprint-banner-text strong{color:#fef08a;font-weight:700}
 .nav-sprint{color:#f59e0b!important;font-weight:700!important}
 .nav-sprint:hover{color:#f59e0b!important;opacity:.8}
+.nav-employer-accent{color:#4DD8AB!important}
+.nav-employer-accent:hover{color:#4DD8AB!important;opacity:.85;background:rgba(77,216,171,.07)!important}
 
 /* ── COOKIE BANNER ── */
 .cookie-banner{position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#0D0F1C;border-top:1px solid rgba(255,255,255,.08);padding:16px 32px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
@@ -1343,14 +1345,14 @@ body.pilot-mode>nav{display:none!important}
   </a>
   <div class="nav-right" id="navRight">
     <div class="nav-dropdown" id="offerDropdown">
-      <button type="button" class="nav-link nav-dropdown-trigger" onclick="toggleOfferDropdown(event)">Programmes &#x25BE;</button>
+      <button type="button" class="nav-link nav-dropdown-trigger" onclick="toggleOfferDropdown(event)">For Individuals &#x25BE;</button>
       <div class="nav-dropdown-menu" id="offerMenu" style="display:none;min-width:580px;padding:20px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div>
-            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 0 8px 4px">APC Preparation</div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 0 8px 4px">APC programmes</div>
             <a href="/programme" class="nav-dropdown-item">
               <span class="nav-dd-icon">&#x1F393;</span>
-              <span class="nav-dd-title">APC Full 12 Module Programme</span>
+              <span class="nav-dd-title">Full APC Programme</span>
               <span class="nav-dd-sub">Full structured preparation</span>
             </a>
             <a href="/sprint" class="nav-dropdown-item" style="margin-top:6px">
@@ -1360,43 +1362,36 @@ body.pilot-mode>nav{display:none!important}
             </a>
             <a href="/referred-programme" class="nav-dropdown-item" style="margin-top:6px">
               <span class="nav-dd-icon">&#x1F504;</span>
-              <span class="nav-dd-title">Referred Candidate Support</span>
+              <span class="nav-dd-title">Referred Candidate Programme</span>
               <span class="nav-dd-sub">Recovery programme after referral</span>
             </a>
           </div>
           <div>
-            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 0 8px 4px">Readiness Reviews</div>
-            <a href="/year-two-review" class="nav-dropdown-item">
-              <span class="nav-dd-icon">&#x1F331;</span>
-              <span class="nav-dd-title">Apprenticeship Mid-Programme Professional Readiness Review</span>
-              <span class="nav-dd-sub">Benchmark your mid-programme progress</span>
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 0 8px 4px">Early careers</div>
+            <a href="/guides#audience-early-career" class="nav-dropdown-item">
+              <span class="nav-dd-icon">&#x1F4DA;</span>
+              <span class="nav-dd-title">Graduates &amp; apprentices</span>
+              <span class="nav-dd-sub">Starting your professional journey</span>
             </a>
-            <a href="/apprentice-review" class="nav-dropdown-item" style="margin-top:6px">
-              <span class="nav-dd-icon">&#x1F3EB;</span>
-              <span class="nav-dd-title">Advanced Technical Pathway Benchmark</span>
-              <span class="nav-dd-sub">Diagnostic for degree apprentices</span>
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:14px 0 8px 4px">Career development</div>
+            <a href="/guides" class="nav-dropdown-item">
+              <span class="nav-dd-icon">&#x1F4C8;</span>
+              <span class="nav-dd-title">Beyond chartership</span>
+              <span class="nav-dd-sub">Continuing professional development</span>
+            </a>
+            <a href="#try-michael-sec" class="nav-dropdown-item" style="margin-top:6px" onclick="event.preventDefault();closeOfferDropdown();document.getElementById('try-michael-sec').scrollIntoView({behavior:'smooth'})">
+              <span class="nav-dd-icon">&#x1F916;</span>
+              <span class="nav-dd-title">Meet Michael</span>
+              <span class="nav-dd-sub">AI-powered practice tutor</span>
             </a>
           </div>
         </div>
         <div style="border-top:1px solid rgba(255,255,255,.08);margin-top:12px;padding-top:12px">
-          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 0 8px 0">Explore Get Chartered AI</div>
-          <div style="display:flex;gap:8px">
-            <a href="/platform" class="guides-nav-item" style="flex:1">Inside the Platform</a>
-            <a href="/pricing" class="guides-nav-item" style="flex:1">Compare Programmes and Pricing</a>
-          </div>
+          <a href="/pricing" class="guides-nav-item">Programmes &amp; pricing</a>
         </div>
       </div>
     </div>
-    <div class="nav-dropdown" id="whoDropdown">
-      <button type="button" class="nav-link nav-dropdown-trigger" onclick="toggleWhoDropdown(event)">Candidates &#x25BE;</button>
-      <div class="nav-dropdown-menu guides-nav-menu" id="whoMenu" style="display:none">
-        <a href="#programme-finder-sec" class="guides-nav-item" onclick="event.preventDefault();closeWhoDropdown();document.getElementById('programme-finder-sec').scrollIntoView({behavior:'smooth'})">APC Candidates</a>
-        <a href="/sprint" class="guides-nav-item">Candidates Preparing for Final Assessment</a>
-        <a href="/referred-programme" class="guides-nav-item">Referred Candidates</a>
-        <a href="#career-sec" class="guides-nav-item" onclick="event.preventDefault();closeWhoDropdown();document.getElementById('career-sec').scrollIntoView({behavior:'smooth'})">Graduates and Apprentices</a>
-      </div>
-    </div>
-    <a href="/employer" class="nav-link">Companies</a>
+    <a href="/employer" class="nav-link nav-employer-accent">For Employers</a>
     <div class="nav-dropdown" id="guidesDropdown">
       <button type="button" class="nav-link nav-dropdown-trigger" onclick="toggleGuidesDropdown(event)">Resources &#x25BE;</button>
       <div class="nav-dropdown-menu guides-nav-menu" id="guidesMenu" style="display:none">
@@ -1421,20 +1416,16 @@ body.pilot-mode>nav{display:none!important}
 
 <!-- MOBILE NAV DRAWER -->
 <div class="nav-drawer" id="navDrawer">
-  <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:4px 0 8px">Programmes</div>
-  <a href="/programme" onclick="closeMobileNav()">APC Full 12 Module Programme</a>
+  <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:4px 0 8px">For Individuals</div>
+  <a href="/guides#audience-early-career" onclick="closeMobileNav()">Graduates &amp; apprentices</a>
+  <a href="/programme" onclick="closeMobileNav()">Full APC Programme</a>
   <a href="/sprint" onclick="closeMobileNav()">APC Final Sprint</a>
-  <a href="/referred-programme" onclick="closeMobileNav()">Referred Candidate Support</a>
-  <a href="/year-two-review" onclick="closeMobileNav()">Apprenticeship Mid-Programme Professional Readiness Review</a>
-  <a href="/apprentice-review" onclick="closeMobileNav()">Advanced Technical Pathway Benchmark</a>
-  <a href="/platform" onclick="closeMobileNav()">Inside the Platform</a>
-  <a href="/pricing" onclick="closeMobileNav()">Compare Programmes and Pricing</a>
+  <a href="/referred-programme" onclick="closeMobileNav()">Referred Candidate Programme</a>
+  <a href="/guides" onclick="closeMobileNav()">Beyond chartership</a>
+  <a href="#try-michael-sec" onclick="event.preventDefault();closeMobileNav();document.getElementById('try-michael-sec').scrollIntoView({behavior:'smooth'})">Meet Michael</a>
+  <a href="/pricing" onclick="closeMobileNav()">Programmes &amp; pricing</a>
   <div style="height:1px;background:rgba(255,255,255,.08);margin:8px 0"></div>
-  <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:4px 0 8px">Candidates</div>
-  <a href="#programme-finder-sec" onclick="event.preventDefault();closeMobileNav();document.getElementById('programme-finder-sec').scrollIntoView({behavior:'smooth'})">APC Candidates</a>
-  <a href="/sprint" onclick="closeMobileNav()">Candidates Preparing for Final Assessment</a>
-  <a href="/referred-programme" onclick="closeMobileNav()">Referred Candidates</a>
-  <a href="#career-sec" onclick="event.preventDefault();closeMobileNav();document.getElementById('career-sec').scrollIntoView({behavior:'smooth'})">Graduates and Apprentices</a>
+  <a href="/employer" onclick="closeMobileNav()" style="color:#4DD8AB">For Employers</a>
   <div style="height:1px;background:rgba(255,255,255,.08);margin:8px 0"></div>
   <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:4px 0 8px">Resources</div>
   <a href="/hot-topics" onclick="closeMobileNav()">APC Industry Briefing — Autumn 2026</a>
@@ -1445,8 +1436,6 @@ body.pilot-mode>nav{display:none!important}
   <a href="/guides#audience-early-career" onclick="closeMobileNav()">For Graduates &amp; Apprentices</a>
   <a href="/guides#audience-apc" onclick="closeMobileNav()">Tools &amp; Industry Updates</a>
   <a href="/guides" onclick="closeMobileNav()">View All Resources</a>
-  <div style="height:1px;background:rgba(255,255,255,.08);margin:8px 0"></div>
-  <a href="/employer" onclick="closeMobileNav()">Companies</a>
   <div style="height:1px;background:rgba(255,255,255,.08);margin:8px 0"></div>
   <button onclick="closeMobileNav();openLogin()" id="drawerLoginBtn">Member Login</button>
   <button class="drawer-enrol" onclick="closeMobileNav();window.location.href='/pricing'" id="drawerEnrolBtn">Enrol Now</button>
@@ -6810,25 +6799,17 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
 
 function closeAllDropdowns() {
-  ['offerMenu','whoMenu','guidesMenu'].forEach(function(id) {
+  ['offerMenu','guidesMenu'].forEach(function(id) {
     var m = document.getElementById(id);
     if (m) m.style.display = 'none';
   });
 }
 function closeOfferDropdown() { var m=document.getElementById('offerMenu'); if(m) m.style.display='none'; }
-function closeWhoDropdown()   { var m=document.getElementById('whoMenu');   if(m) m.style.display='none'; }
 function closeGuidesDropdown(){ var m=document.getElementById('guidesMenu');if(m) m.style.display='none'; }
 
 function toggleOfferDropdown(e) {
   if (e) e.stopPropagation();
   var menu = document.getElementById('offerMenu');
-  var isOpen = menu && menu.style.display !== 'none';
-  closeAllDropdowns();
-  if (!isOpen && menu) menu.style.display = 'block';
-}
-function toggleWhoDropdown(e) {
-  if (e) e.stopPropagation();
-  var menu = document.getElementById('whoMenu');
   var isOpen = menu && menu.style.display !== 'none';
   closeAllDropdowns();
   if (!isOpen && menu) menu.style.display = 'block';

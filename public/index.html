@@ -2764,30 +2764,30 @@ function _tmsReset() {
 <section id="career-sec" style="background:#0D0F1C;padding:64px 40px 72px">
 <style>
 .pj2-wrap{max-width:1100px;margin:0 auto}
-.pj2-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pj2-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .pj2-tile{display:flex;flex-direction:row;border-radius:16px;overflow:hidden}
-.pj2-left{width:88px;flex-shrink:0;padding:22px 14px;display:flex;flex-direction:column;align-items:center}
+.pj2-left{width:70px;flex-shrink:0;padding:16px 10px;display:flex;flex-direction:column;align-items:center}
 .pj2-divider{width:1px;background:rgba(0,0,0,0.11);flex-shrink:0;align-self:stretch}
-.pj2-num{font-size:44px;font-weight:800;color:#1a2744;line-height:1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.04em}
-.pj2-icon{margin-top:12px;line-height:0}
-.pj2-right{flex:1;padding:22px 22px 20px;display:flex;flex-direction:column;min-width:0}
-.pj2-stage{font-size:15px;font-weight:700;color:#0D1B2A;margin:0 0 7px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.3}
-.pj2-q{font-size:13px;font-weight:500;font-style:italic;color:#2A3A52;margin:0 0 8px;line-height:1.5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-.pj2-desc{font-size:13px;color:#3D5068;line-height:1.6;margin:0;flex:1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-.pj2-cta{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:#1E3A6E;text-decoration:none;margin-top:16px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;transition:color .15s}
+.pj2-num{font-size:35px;font-weight:800;color:rgba(26,39,68,0.4);line-height:1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.04em}
+.pj2-icon{margin-top:8px;line-height:0}
+.pj2-right{flex:1;padding:16px 18px 14px;display:flex;flex-direction:column;min-width:0}
+.pj2-stage{font-size:17px;font-weight:800;color:#0D1B2A;margin:0 0 6px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.25;letter-spacing:-.01em}
+.pj2-q{font-size:15px;font-weight:600;font-style:italic;color:#1E3050;margin:0 0 7px;line-height:1.4;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.pj2-desc{font-size:13px;color:#2D4060;font-weight:500;line-height:1.55;margin:0;flex:1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.pj2-cta{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:#1E3A6E;text-decoration:none;margin-top:12px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;transition:color .15s}
 .pj2-cta:hover{color:#2563EB}
-.pj2-emp{background:#0E2D2A;border:1px solid rgba(77,216,171,0.22);border-radius:16px;padding:26px;display:flex;flex-direction:column}
-.pj2-emp-ey{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4DD8AB;margin:0 0 14px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-.pj2-emp-h{font-size:clamp(17px,1.8vw,22px);font-weight:700;color:#fff;line-height:1.25;margin:0 0 12px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.02em}
-.pj2-emp-desc{font-size:13px;color:rgba(255,255,255,.58);line-height:1.65;margin:0;flex:1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-.pj2-emp-cta{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:#4DD8AB;text-decoration:none;margin-top:20px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;transition:opacity .15s}
+.pj2-emp{background:#0E2D2A;border:1px solid rgba(77,216,171,0.22);border-radius:16px;padding:20px;display:flex;flex-direction:column}
+.pj2-emp-ey{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4DD8AB;margin:0 0 10px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.pj2-emp-h{font-size:clamp(16px,1.7vw,20px);font-weight:800;color:#fff;line-height:1.25;margin:0 0 8px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.02em}
+.pj2-emp-desc{font-size:13px;color:rgba(255,255,255,.65);font-weight:500;line-height:1.6;margin:0;flex:1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.pj2-emp-cta{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:#4DD8AB;text-decoration:none;margin-top:16px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;transition:opacity .15s}
 .pj2-emp-cta:hover{opacity:.75}
 @media(max-width:900px){#career-sec{padding:48px 24px 56px!important}}
 @media(max-width:600px){
   .pj2-grid{grid-template-columns:1fr!important}
-  .pj2-left{width:72px;padding:18px 10px}
-  .pj2-num{font-size:36px}
-  .pj2-right{padding:18px 14px 16px}
+  .pj2-left{width:60px;padding:14px 8px}
+  .pj2-num{font-size:28px}
+  .pj2-right{padding:14px 12px 12px}
 }
 </style>
   <div class="pj2-wrap">

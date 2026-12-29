@@ -1715,108 +1715,73 @@ body.pilot-mode>nav{display:none!important}
   </div>
 </section>
 
-<!-- DEVELOPMENT SYSTEM -->
-<section id="dev-system-sec" style="background:#0D0F1C">
+<!-- WHY PROFESSIONAL DEVELOPMENT MATTERS -->
+<section id="dev-system-sec" style="background:#f8fafc;padding:0 40px 72px">
 <style>
-.dev-cap-wrap{max-width:1100px;margin:0 auto;padding:72px 40px 32px}
-.dev-cap-grid{display:grid;grid-template-columns:3fr 2fr;gap:64px;align-items:center}
-.dev-cap-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b45309;margin:0 0 16px}
-.dev-cap-hl{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:clamp(36px,4.5vw,68px);font-weight:600;color:#fff;letter-spacing:-.03em;line-height:1.08;margin:0 0 28px}
-.dev-cap-body{font-size:15px;color:rgba(255,255,255,.55);line-height:1.7;margin:0}
-.dev-fw-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,158,11,.65);margin:0 0 14px}
-.dev-fw-tiles{display:flex;flex-direction:column;gap:10px}
-.dev-tile{display:flex;align-items:center;gap:14px;padding:15px 20px;border-radius:12px;transition:box-shadow .4s ease}
-.dev-tile-1{background:#e3ece8;margin-left:0}
-.dev-tile-2{background:#dce7f6;margin-left:14px}
-.dev-tile-3{background:#f7e9d4;margin-left:6px}
-.dev-tile-num{font-size:10px;font-weight:700;letter-spacing:.08em;color:rgba(13,15,28,.4);flex-shrink:0;min-width:18px}
-.dev-tile-text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:clamp(14px,1.5vw,17px);font-weight:700;color:#0D0F1C;letter-spacing:-.01em;line-height:1.3;margin:0}
-@keyframes dev-tile-pulse{
-  0%{opacity:.68;transform:translateY(0);box-shadow:none}
-  11%{opacity:1;transform:translateY(-4px);box-shadow:0 8px 28px rgba(0,0,0,.09)}
-  33%{opacity:1;transform:translateY(-4px);box-shadow:0 8px 28px rgba(0,0,0,.09)}
-  50%{opacity:.68;transform:translateY(0);box-shadow:none}
-  100%{opacity:.68;transform:translateY(0);box-shadow:none}
-}
-.dev-tile{animation:dev-tile-pulse 9s ease-in-out infinite}
-.dev-tile-1{animation-delay:0s}
-.dev-tile-2{animation-delay:3s}
-.dev-tile-3{animation-delay:6s}
-@media(prefers-reduced-motion:reduce){
-  .dev-tile{animation:none!important;opacity:1!important;transform:none!important;box-shadow:none!important}
-}
-.dev-journey{position:relative}
-.dev-journey-rail{position:absolute;top:7px;left:7px;right:calc(20% - 7px);height:1px;background:linear-gradient(90deg,rgba(245,158,11,.35),rgba(245,158,11,.35) 80%,rgba(245,158,11,0))}
-.dev-journey-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
-.dev-step{padding:0 40px 0 0}
-.dev-step:last-child{padding-right:0}
-.dev-dot{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(245,158,11,.6);background:#0D0F1C;margin-bottom:28px;position:relative;z-index:1}
-.dev-step-hd{font-size:15px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:12px}
-.dev-step-hd-num{font-size:11px;font-weight:700;color:#f59e0b;letter-spacing:.08em;margin-right:8px}
-.dev-step-body{font-size:13px;color:rgba(255,255,255,.42);line-height:1.65}
-@media(max-width:960px){
-  .dev-journey-rail{display:none!important}
-  .dev-journey-steps{grid-template-columns:1fr 1fr!important;gap:40px 32px!important}
-  .dev-step{padding:0!important}
-  .dev-dot{background:#0D0F1C!important}
-}
+.pdm-panel{background:#0D0F1C;border-radius:24px;max-width:1100px;margin:0 auto;padding:48px 56px}
+.pdm-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.pdm-hl1{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:clamp(26px,2.6vw,38px);font-weight:700;color:#fff;line-height:1.18;letter-spacing:-.02em;margin:0 0 20px}
+.pdm-hl2{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:clamp(26px,2.6vw,38px);font-weight:700;color:#f59e0b;line-height:1.18;letter-spacing:-.02em;margin:0 0 32px}
+.pdm-body{font-size:15px;color:rgba(255,255,255,.58);line-height:1.75;margin:0 0 24px}
+.pdm-close{font-size:15px;font-weight:600;color:#fff;line-height:1.6;margin:0}
+.pdm-eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#f59e0b;margin:0 0 16px}
+.pdm-cards{display:flex;flex-direction:column;gap:10px}
+.pdm-card{border-radius:20px;padding:20px 24px;display:flex;gap:20px;align-items:flex-start}
+.pdm-card-1{background:#E0EAE7}
+.pdm-card-2{background:#CAD1DE}
+.pdm-card-3{background:#DDD3C3}
+.pdm-stat{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:clamp(32px,3.2vw,40px);font-weight:700;color:#0D0F1C;line-height:1;letter-spacing:-.03em;margin:0;min-width:76px;flex-shrink:0;padding-top:2px}
+.pdm-card-text{display:flex;flex-direction:column;gap:4px}
+.pdm-desc{font-size:14px;color:#1e2a38;line-height:1.6;margin:0}
+.pdm-src{font-size:12px;color:rgba(0,0,0,.38);text-decoration:none;font-weight:500}
+.pdm-src:hover{text-decoration:underline;color:rgba(0,0,0,.55)}
+@media(max-width:900px){.pdm-panel{padding:40px 36px}}
 @media(max-width:768px){
-  .dev-cap-wrap{padding:48px 24px 52px}
-  .dev-cap-grid{grid-template-columns:1fr!important;gap:40px}
-  .dev-tile-2,.dev-tile-3{margin-left:0!important}
-  #dev-navy-band{padding:40px 24px 52px!important}
+  #dev-system-sec{padding:0 24px 48px!important}
+  .pdm-panel{padding:36px 24px!important}
+  .pdm-grid{grid-template-columns:1fr!important;gap:32px!important}
 }
-@media(max-width:540px){.dev-journey-steps{grid-template-columns:1fr!important}}
-@media(max-width:767px){#dev-navy-band{display:none!important}}
-@media(max-width:767px){.dev-levels{grid-template-columns:1fr!important;gap:28px!important}}
+
 </style>
-  <div class="dev-cap-wrap">
-    <div class="dev-cap-grid">
+  <div class="pdm-panel">
+    <div class="pdm-grid">
+
+      <!-- Left column -->
       <div>
-        <h2 class="dev-cap-hl">The panel will ask<br><em>why.</em><br><span style="color:#f59e0b">Be ready.</span></h2>
-        <p class="dev-cap-body">Build the confidence to explain what you did, why you chose it and what you&rsquo;d do next&mdash;with structured practice that helps turn learning into professional judgement.</p>
+        <p class="pdm-hl1">The industry needs more than new recruits.</p>
+        <p class="pdm-hl2">It needs to develop the people it already has.</p>
+        <p class="pdm-body">Recruiting talent is only the beginning. Developing, engaging and retaining that talent requires ongoing support for both individuals and the managers responsible for their development.</p>
+        <p class="pdm-close">Get Chartered AI supports both sides of that journey.</p>
       </div>
+
+      <!-- Right column -->
       <div>
-        <p class="dev-fw-lbl">What professional growth requires</p>
-        <div class="dev-fw-tiles">
-          <div class="dev-tile dev-tile-1">
-            <span class="dev-tile-num">01</span>
-            <span class="dev-tile-text">Clear goals</span>
+        <p class="pdm-eyebrow">Why professional development matters</p>
+        <div class="pdm-cards">
+          <div class="pdm-card pdm-card-1">
+            <p class="pdm-stat">45%</p>
+            <div class="pdm-card-text">
+              <p class="pdm-desc">Of UK construction vacancies in 2024 were skills-shortage vacancies.</p>
+              <a class="pdm-src" href="https://explore-education-statistics.service.gov.uk/find-statistics/employer-skills-survey/2024" target="_blank" rel="noopener">Employer Skills Survey 2024</a>
+            </div>
           </div>
-          <div class="dev-tile dev-tile-2">
-            <span class="dev-tile-num">02</span>
-            <span class="dev-tile-text">Deliberate practice</span>
+          <div class="pdm-card pdm-card-2">
+            <p class="pdm-stat">58.3%</p>
+            <div class="pdm-card-text">
+              <p class="pdm-desc">Apprenticeship achievement rate in construction, planning and the built environment in England.</p>
+              <a class="pdm-src" href="https://explore-education-statistics.service.gov.uk/find-statistics/apprenticeships/2025-26" target="_blank" rel="noopener">DfE, 2024/25</a>
+            </div>
           </div>
-          <div class="dev-tile dev-tile-3">
-            <span class="dev-tile-num">03</span>
-            <span class="dev-tile-text">Openness to feedback</span>
+          <div class="pdm-card pdm-card-3">
+            <p class="pdm-stat">86%</p>
+            <div class="pdm-card-text">
+              <p class="pdm-desc">Of employed young people value having a line manager trained to support early-career employees.</p>
+              <a class="pdm-src" href="https://www.managers.org.uk/knowledge-and-insights/research/bridging-the-gap-report/" target="_blank" rel="noopener">CMI Research, 2026</a>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
-  <!-- Navy band — full width -->
-  <div id="dev-navy-band" style="background:#0D0F1C;padding:64px 40px 64px">
-    <div style="max-width:1100px;margin:0 auto">
-      <hr style="border:none;border-top:2px solid rgba(255,255,255,.35);margin:0 0 48px">
-      <div style="margin-bottom:36px;text-align:center">
-        <div style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:clamp(18px,2vw,24px);font-weight:700;color:#eef2ff;letter-spacing:-.02em;line-height:1.3;margin-bottom:14px">From knowing it to defending your advice.</div>
-        <p style="font-size:14px;color:rgba(255,255,255,.45);line-height:1.7;margin:0 auto;max-width:640px">Professional readiness grows as you learn to apply what you know, explain your reasoning and exercise sound judgement.</p>
-      </div>
-      <div class="dev-levels" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
-        <div style="border-top:1.5px solid rgba(245,158,11,.35);padding-top:20px">
-          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f59e0b;margin-bottom:12px">Level 1 &mdash; Awareness</div>
-          <div style="font-size:15px;font-weight:600;color:#eef2ff;line-height:1.5">You know it.</div>
-        </div>
-        <div style="border-top:1.5px solid rgba(245,158,11,.35);padding-top:20px">
-          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f59e0b;margin-bottom:12px">Level 2 &mdash; Reasoned action</div>
-          <div style="font-size:15px;font-weight:600;color:#eef2ff;line-height:1.5">You can explain what you did, and why.</div>
-        </div>
-        <div style="border-top:1.5px solid rgba(245,158,11,.35);padding-top:20px">
-          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f59e0b;margin-bottom:12px">Level 3 &mdash; Professional judgement</div>
-          <div style="font-size:15px;font-weight:600;color:#eef2ff;line-height:1.5">You can advise, and defend the advice.</div>
-        </div>
-      </div>
+
     </div>
   </div>
 </section>

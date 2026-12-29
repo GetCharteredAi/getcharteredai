@@ -2763,146 +2763,128 @@ function _tmsReset() {
 <!-- PROFESSIONAL JOURNEY -->
 <section id="career-sec" style="background:#0D0F1C;padding:64px 40px 72px">
 <style>
-.pj-wrap{max-width:1100px;margin:0 auto}
-.pj-track{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;position:relative}
-.pj-line{position:absolute;top:18px;left:10%;right:10%;height:2px;background:#f59e0b;z-index:0}
-.pj-col{display:flex;flex-direction:column;align-items:center}
-.pj-num{width:36px;height:36px;border-radius:50%;background:#f59e0b;color:#0D0F1C;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px;position:relative;z-index:1;flex-shrink:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-.pj-card{background:#1C2638;border-radius:14px;padding:22px 18px;width:100%;box-sizing:border-box}
-.pj-icon{margin-bottom:14px;line-height:0}
-.pj-head{font-size:14px;font-weight:600;color:#fff;line-height:1.3;margin:0 0 6px}
-.pj-audience{font-size:11px;font-weight:600;color:#F4BD61;letter-spacing:.03em;margin:0 0 10px;line-height:1.3}
-.pj-desc{font-size:12.5px;color:#CDD2DC;line-height:1.6;margin:0}
-@media(max-width:900px){
-  #career-sec{padding:52px 24px 60px!important}
-  .pj-track{grid-template-columns:repeat(3,1fr)!important;gap:12px!important}
-  .pj-line{display:none!important}
-}
-@media(max-width:560px){
-  .pj-track{grid-template-columns:1fr!important}
-  .pj-col{flex-direction:row;align-items:flex-start;gap:14px}
-  .pj-num{margin-bottom:0;flex-shrink:0}
-  .pj-card{padding:16px!important}
+.pj2-wrap{max-width:1100px;margin:0 auto}
+.pj2-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pj2-tile{display:flex;flex-direction:row;border-radius:16px;overflow:hidden}
+.pj2-left{width:88px;flex-shrink:0;padding:22px 14px;display:flex;flex-direction:column;align-items:center}
+.pj2-divider{width:1px;background:rgba(0,0,0,0.11);flex-shrink:0;align-self:stretch}
+.pj2-num{font-size:44px;font-weight:800;color:#1a2744;line-height:1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.04em}
+.pj2-icon{margin-top:12px;line-height:0}
+.pj2-right{flex:1;padding:22px 22px 20px;display:flex;flex-direction:column;min-width:0}
+.pj2-stage{font-size:15px;font-weight:700;color:#0D1B2A;margin:0 0 7px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.3}
+.pj2-q{font-size:13px;font-weight:500;font-style:italic;color:#2A3A52;margin:0 0 8px;line-height:1.5;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.pj2-desc{font-size:13px;color:#3D5068;line-height:1.6;margin:0;flex:1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.pj2-cta{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:#1E3A6E;text-decoration:none;margin-top:16px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;transition:color .15s}
+.pj2-cta:hover{color:#2563EB}
+.pj2-emp{background:#0E2D2A;border:1px solid rgba(77,216,171,0.22);border-radius:16px;padding:26px;display:flex;flex-direction:column}
+.pj2-emp-ey{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4DD8AB;margin:0 0 14px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.pj2-emp-h{font-size:clamp(17px,1.8vw,22px);font-weight:700;color:#fff;line-height:1.25;margin:0 0 12px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.02em}
+.pj2-emp-desc{font-size:13px;color:rgba(255,255,255,.58);line-height:1.65;margin:0;flex:1;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.pj2-emp-cta{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:#4DD8AB;text-decoration:none;margin-top:20px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;transition:opacity .15s}
+.pj2-emp-cta:hover{opacity:.75}
+@media(max-width:900px){#career-sec{padding:48px 24px 56px!important}}
+@media(max-width:600px){
+  .pj2-grid{grid-template-columns:1fr!important}
+  .pj2-left{width:72px;padding:18px 10px}
+  .pj2-num{font-size:36px}
+  .pj2-right{padding:18px 14px 16px}
 }
 </style>
-  <div class="pj-wrap">
-    <div style="text-align:center;margin-bottom:40px">
-      <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f59e0b;margin-bottom:14px">The Professional Journey</div>
-      <h2 style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:clamp(22px,2.6vw,36px);font-weight:600;color:#eef2ff;line-height:1.15;letter-spacing:-.03em;margin:0">Different starting points. One professional journey.</h2>
+  <div class="pj2-wrap">
+    <div style="margin-bottom:32px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#f59e0b;margin:0 0 12px">THE PROFESSIONAL JOURNEY</div>
+      <h2 style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:clamp(22px,2.6vw,36px);font-weight:600;color:#fff;letter-spacing:-.03em;line-height:1.15;margin:0">Different starting points. One professional journey.</h2>
     </div>
 
-    <div class="pj-track">
-      <div class="pj-line" aria-hidden="true"></div>
+    <div class="pj2-grid">
 
-      <!-- Stage 1 -->
-      <div class="pj-col">
-        <div class="pj-num">1</div>
-        <div class="pj-card">
-          <div class="pj-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
-          <p class="pj-head">Starting your career</p>
-          <p class="pj-audience">Apprentices &amp; graduates</p>
-          <p class="pj-desc">Turn academic learning into workplace competence.</p>
+      <!-- 01 Starting your career -->
+      <div class="pj2-tile" style="background:#E0EAE7">
+        <div class="pj2-left">
+          <span class="pj2-num">01</span>
+          <div class="pj2-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A3850" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 8 12 14 2 8 12 2"/><path d="M6 11.5v5c0 2.5 2.7 4 6 4s6-1.5 6-4v-5"/><line x1="22" y1="8" x2="22" y2="13"/></svg></div>
+        </div>
+        <div class="pj2-divider"></div>
+        <div class="pj2-right">
+          <p class="pj2-stage">Starting your career</p>
+          <p class="pj2-q">&ldquo;How do I put what I&rsquo;ve learned into practice?&rdquo;</p>
+          <p class="pj2-desc">Build confidence and workplace competence.</p>
+          <a href="/guides#audience-early-career" class="pj2-cta">Explore early careers <span>&#x2197;</span></a>
         </div>
       </div>
 
-      <!-- Stage 2 -->
-      <div class="pj-col">
-        <div class="pj-num">2</div>
-        <div class="pj-card">
-          <div class="pj-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
-          <p class="pj-head">Developing competence</p>
-          <p class="pj-audience">Developing professionals</p>
-          <p class="pj-desc">Build knowledge, judgement and prepare for qualification.</p>
+      <!-- 02 Professional qualification -->
+      <div class="pj2-tile" style="background:#CAD1DE">
+        <div class="pj2-left">
+          <span class="pj2-num">02</span>
+          <div class="pj2-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A3850" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+        </div>
+        <div class="pj2-divider"></div>
+        <div class="pj2-right">
+          <p class="pj2-stage">Professional qualification</p>
+          <p class="pj2-q">&ldquo;Am I ready for my assessment?&rdquo;</p>
+          <p class="pj2-desc">Test your knowledge and practise your reasoning.</p>
+          <a href="/which-programme" class="pj2-cta">Explore APC programmes <span>&#x2197;</span></a>
         </div>
       </div>
 
-      <!-- Stage 3 -->
-      <div class="pj-col">
-        <div class="pj-num">3</div>
-        <div class="pj-card">
-          <div class="pj-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
-          <p class="pj-head">Greater responsibility</p>
-          <p class="pj-audience">Experienced professionals</p>
-          <p class="pj-desc">Take ownership of more complex professional work.</p>
+      <!-- 03 Greater responsibility -->
+      <div class="pj2-tile" style="background:#DDD3C3">
+        <div class="pj2-left">
+          <span class="pj2-num">03</span>
+          <div class="pj2-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A3850" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg></div>
+        </div>
+        <div class="pj2-divider"></div>
+        <div class="pj2-right">
+          <p class="pj2-stage">Greater responsibility</p>
+          <p class="pj2-q">&ldquo;Am I ready to make that decision myself?&rdquo;</p>
+          <p class="pj2-desc">Strengthen your judgement and decision-making.</p>
+          <a href="#try-michael-sec" class="pj2-cta" onclick="event.preventDefault();_tmsSelectCard('building-responsibility',document.getElementById('tms-c-br'));document.getElementById('try-michael-sec').scrollIntoView({behavior:'smooth'})">Try Michael <span>&#x2197;</span></a>
         </div>
       </div>
 
-      <!-- Stage 4 -->
-      <div class="pj-col">
-        <div class="pj-num">4</div>
-        <div class="pj-card">
-          <div class="pj-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-          <p class="pj-head">Developing others</p>
-          <p class="pj-audience">Managers</p>
-          <p class="pj-desc">Delegate, supervise and develop your team.</p>
+      <!-- 04 Developing others -->
+      <div class="pj2-tile" style="background:#E0EAE7">
+        <div class="pj2-left">
+          <span class="pj2-num">04</span>
+          <div class="pj2-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A3850" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+        </div>
+        <div class="pj2-divider"></div>
+        <div class="pj2-right">
+          <p class="pj2-stage">Developing others</p>
+          <p class="pj2-q">&ldquo;How do I become an effective manager?&rdquo;</p>
+          <p class="pj2-desc">Learn to delegate, supervise and develop your team.</p>
+          <a href="/employer" class="pj2-cta">Manager development <span>&#x2197;</span></a>
         </div>
       </div>
 
-      <!-- Stage 5 -->
-      <div class="pj-col">
-        <div class="pj-num">5</div>
-        <div class="pj-card">
-          <div class="pj-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
-          <p class="pj-head">Leadership</p>
-          <p class="pj-audience">Future leaders</p>
-          <p class="pj-desc">Build leadership and organisational capability.</p>
+      <!-- 05 Leadership -->
+      <div class="pj2-tile" style="background:#CAD1DE">
+        <div class="pj2-left">
+          <span class="pj2-num">05</span>
+          <div class="pj2-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A3850" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
+        </div>
+        <div class="pj2-divider"></div>
+        <div class="pj2-right">
+          <p class="pj2-stage">Leadership</p>
+          <p class="pj2-q">&ldquo;How do I become a leader others trust?&rdquo;</p>
+          <p class="pj2-desc">Build leadership and organisational capability.</p>
+          <a href="/employer" class="pj2-cta">Employer-led development <span>&#x2197;</span></a>
         </div>
       </div>
 
+      <!-- Employer tile -->
+      <div class="pj2-emp">
+        <div class="pj2-emp-ey">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4DD8AB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+          FOR EMPLOYERS
+        </div>
+        <h3 class="pj2-emp-h">Their development. Your future capability.</h3>
+        <p class="pj2-emp-desc">Build employee capability, support your managers and protect your investment in talent.</p>
+        <a href="/employer" class="pj2-emp-cta">Explore employer services <span>&#x2197;</span></a>
+      </div>
+
     </div>
-  </div>
-</section>
-
-
-<!-- FIND YOUR NEXT STEP -->
-<section id="programme-finder-sec" style="background:#0D0F1C;padding:40px 40px 48px">
-<style>
-.gw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1100px;margin:0 auto}
-.gw-card{background:#191E2B;border:1px solid #343B49;border-radius:16px;padding:24px 22px;display:flex;flex-direction:column}
-.gw-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
-.gw-head{font-size:15px;font-weight:600;color:#fff;line-height:1.3;margin:0 0 10px}
-.gw-desc{font-size:13px;color:#BFC5D0;line-height:1.65;flex:1;margin:0 0 18px}
-.gw-cta{font-size:13px;font-weight:700;text-decoration:none;margin-top:auto}
-@media(max-width:900px){
-  #programme-finder-sec{padding:36px 24px 44px!important}
-  .gw-grid{grid-template-columns:repeat(2,1fr)!important}
-}
-@media(max-width:480px){.gw-grid{grid-template-columns:1fr!important}}
-</style>
-  <div style="max-width:1100px;margin:0 auto;text-align:center;margin-bottom:28px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(248,250,252,.35);margin-bottom:10px">Find Your Next Step</div>
-    <h2 style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:clamp(20px,2.2vw,28px);font-weight:600;color:#eef2ff;letter-spacing:-.03em;line-height:1.15;margin:0">What would you like to develop?</h2>
-  </div>
-  <div class="gw-grid">
-
-    <div class="gw-card">
-      <div class="gw-label" style="color:#f59e0b">Early Careers</div>
-      <p class="gw-head">Put your learning into practice.</p>
-      <p class="gw-desc">Build confidence, develop your understanding and become increasingly independent at work.</p>
-      <a href="/guides#audience-early-career" class="gw-cta" style="color:#60a5fa">Explore early-career development &#x2192;</a>
-    </div>
-
-    <div class="gw-card">
-      <div class="gw-label" style="color:#f59e0b">Qualification</div>
-      <p class="gw-head">Prepare for professional assessment.</p>
-      <p class="gw-desc">Develop your competencies, practise your reasoning and prepare for your APC or resit.</p>
-      <a href="/which-programme" class="gw-cta" style="color:#60a5fa">Explore APC programmes &#x2192;</a>
-    </div>
-
-    <div class="gw-card">
-      <div class="gw-label" style="color:#f59e0b">Career Development</div>
-      <p class="gw-head">Take on greater responsibility.</p>
-      <p class="gw-desc">Strengthen your judgement, communication, decision-making and management skills.</p>
-      <a href="#try-michael-sec" onclick="_tmsSelectCard('building-responsibility', document.getElementById('tms-c-br'))" class="gw-cta" style="color:#60a5fa">Try Michael &#x2192;</a>
-    </div>
-
-    <div class="gw-card">
-      <div class="gw-label" style="color:#4DD8AB">Employers</div>
-      <p class="gw-head">Develop your people.</p>
-      <p class="gw-desc">Build employee capability, support your managers and protect your investment in talent.</p>
-      <a href="/employer" class="gw-cta" style="color:#4DD8AB">Explore employer services &#x2192;</a>
-    </div>
-
   </div>
 </section>
 

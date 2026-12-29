@@ -2841,49 +2841,55 @@ function _tmsReset() {
 </section>
 
 
-<!-- PROGRAMME GATEWAY -->
-<section id="programme-finder-sec" style="background:#0D0F1C;padding:52px 40px 56px">
+<!-- FIND YOUR NEXT STEP -->
+<section id="programme-finder-sec" style="background:#0D0F1C;padding:40px 40px 48px">
 <style>
-.gcai-gateway-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media(max-width:768px){#programme-finder-sec{padding:44px 24px 48px!important}}
-@media(max-width:680px){.gcai-gateway-grid{grid-template-columns:1fr!important}}
+.gw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1100px;margin:0 auto}
+.gw-card{background:#191E2B;border:1px solid #343B49;border-radius:16px;padding:24px 22px;display:flex;flex-direction:column}
+.gw-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+.gw-head{font-size:15px;font-weight:600;color:#fff;line-height:1.3;margin:0 0 10px}
+.gw-desc{font-size:13px;color:#BFC5D0;line-height:1.65;flex:1;margin:0 0 18px}
+.gw-cta{font-size:13px;font-weight:700;text-decoration:none;margin-top:auto}
+@media(max-width:900px){
+  #programme-finder-sec{padding:36px 24px 44px!important}
+  .gw-grid{grid-template-columns:repeat(2,1fr)!important}
+}
+@media(max-width:480px){.gw-grid{grid-template-columns:1fr!important}}
 </style>
-  <div style="max-width:960px;margin:0 auto">
-    <div style="text-align:center;margin-bottom:32px">
-      <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(248,250,252,.35);margin-bottom:10px">FIND YOUR NEXT STEP</div>
-      <h2 style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:clamp(20px,2.4vw,28px);font-weight:600;color:#eef2ff;letter-spacing:-.03em;line-height:1.15;margin:0 0 12px">The right support for where you are now.</h2>
-      <p style="font-size:14px;color:rgba(248,250,252,.5);line-height:1.65;max-width:540px;margin:0 auto">From chartership to greater responsibility and developing your people, find the support that matches your next step.</p>
+  <div style="max-width:1100px;margin:0 auto;text-align:center;margin-bottom:28px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(248,250,252,.35);margin-bottom:10px">Find Your Next Step</div>
+    <h2 style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:clamp(20px,2.2vw,28px);font-weight:600;color:#eef2ff;letter-spacing:-.03em;line-height:1.15;margin:0">What would you like to develop?</h2>
+  </div>
+  <div class="gw-grid">
+
+    <div class="gw-card">
+      <div class="gw-label" style="color:#f59e0b">Early Careers</div>
+      <p class="gw-head">Put your learning into practice.</p>
+      <p class="gw-desc">Build confidence, develop your understanding and become increasingly independent at work.</p>
+      <a href="/guides#audience-early-career" class="gw-cta" style="color:#60a5fa">Explore early-career development &#x2192;</a>
     </div>
-    <div class="gcai-gateway-grid">
 
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:24px;display:flex;flex-direction:column">
-        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px">
-          <span style="color:#f59e0b">01</span><span style="color:rgba(255,255,255,.2);margin:0 6px">/</span><span style="color:rgba(248,250,252,.4)">CANDIDATES</span>
-        </div>
-        <div style="font-size:15px;font-weight:700;color:#eef2ff;margin-bottom:8px;line-height:1.3">APC preparation</div>
-        <p style="font-size:13px;color:rgba(248,250,252,.5);line-height:1.65;flex:1;margin:0 0 16px">Structured learning and practice for candidates preparing for chartership, final assessment or referral.</p>
-        <a href="/which-programme" style="font-size:13px;font-weight:700;color:#60a5fa;text-decoration:none">Explore APC programmes &#x2192;</a>
-      </div>
-
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:24px;display:flex;flex-direction:column">
-        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px">
-          <span style="color:#f59e0b">02</span><span style="color:rgba(255,255,255,.2);margin:0 6px">/</span><span style="color:rgba(248,250,252,.4)">PROFESSIONALS</span>
-        </div>
-        <div style="font-size:15px;font-weight:700;color:#eef2ff;margin-bottom:8px;line-height:1.3">Career development</div>
-        <p style="font-size:13px;color:rgba(248,250,252,.5);line-height:1.65;flex:1;margin:0 0 16px">Recently chartered or preparing for greater responsibility? Practise the judgement, communication and decision-making skills that help you progress.</p>
-        <a href="#try-michael-sec" onclick="_tmsSelectCard('building-responsibility', document.getElementById('tms-c-br'))" style="font-size:13px;font-weight:700;color:#60a5fa;text-decoration:none">Try Michael &#x2192;</a>
-      </div>
-
-      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:24px;display:flex;flex-direction:column">
-        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px">
-          <span style="color:#f59e0b">03</span><span style="color:rgba(255,255,255,.2);margin:0 6px">/</span><span style="color:rgba(248,250,252,.4)">EMPLOYERS</span>
-        </div>
-        <div style="font-size:15px;font-weight:700;color:#eef2ff;margin-bottom:8px;line-height:1.3">Develop your people</div>
-        <p style="font-size:13px;color:rgba(248,250,252,.5);line-height:1.65;flex:1;margin:0 0 16px">Identify development needs, strengthen capability and provide practical support for managers.</p>
-        <a href="/employer" style="font-size:13px;font-weight:700;color:#60a5fa;text-decoration:none">Explore employer services &#x2192;</a>
-      </div>
-
+    <div class="gw-card">
+      <div class="gw-label" style="color:#f59e0b">Qualification</div>
+      <p class="gw-head">Prepare for professional assessment.</p>
+      <p class="gw-desc">Develop your competencies, practise your reasoning and prepare for your APC or resit.</p>
+      <a href="/which-programme" class="gw-cta" style="color:#60a5fa">Explore APC programmes &#x2192;</a>
     </div>
+
+    <div class="gw-card">
+      <div class="gw-label" style="color:#f59e0b">Career Development</div>
+      <p class="gw-head">Take on greater responsibility.</p>
+      <p class="gw-desc">Strengthen your judgement, communication, decision-making and management skills.</p>
+      <a href="#try-michael-sec" onclick="_tmsSelectCard('building-responsibility', document.getElementById('tms-c-br'))" class="gw-cta" style="color:#60a5fa">Try Michael &#x2192;</a>
+    </div>
+
+    <div class="gw-card">
+      <div class="gw-label" style="color:#4DD8AB">Employers</div>
+      <p class="gw-head">Develop your people.</p>
+      <p class="gw-desc">Build employee capability, support your managers and protect your investment in talent.</p>
+      <a href="/employer" class="gw-cta" style="color:#4DD8AB">Explore employer services &#x2192;</a>
+    </div>
+
   </div>
 </section>
 

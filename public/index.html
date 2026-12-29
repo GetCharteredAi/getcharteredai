@@ -748,7 +748,7 @@ input.err{border-color:var(--red)}
 .nav-dropdown-menu{position:absolute;top:calc(100% + 8px);left:0;background:#0B0C1C;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;min-width:520px;z-index:2000;backdrop-filter:blur(16px);box-shadow:0 16px 40px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nav-dropdown-item{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:10px;border:1px solid rgba(255,255,255,.08);text-decoration:none;transition:border-color .15s,background .15s;cursor:pointer;background:rgba(255,255,255,.02)}
 .nav-dropdown-item:hover{border-color:#2563EB;background:rgba(37,99,235,.07)}.guides-nav-menu{grid-template-columns:1fr;min-width:280px;max-height:80vh;overflow-y:auto}.guides-nav-item{display:block;padding:10px 14px;font-size:13px;font-weight:500;color:rgba(255,255,255,.8);text-decoration:none;border-radius:8px;border:1px solid transparent;transition:.15s}.guides-nav-item:hover{background:rgba(37,99,235,.07);border-color:#2563EB;color:#fff}
-.nav-dd-icon{font-size:20px;line-height:1}
+.nav-dd-icon{font-size:20px;line-height:1;display:flex;align-items:center;flex-shrink:0}
 .nav-dd-title{font-size:13px;font-weight:600;color:#fff}
 .nav-dd-sub{font-size:11px;color:rgba(255,255,255,.4);line-height:1.4}
 #pathwayOverlay{display:none;position:fixed;inset:0;background:#0D0F1C;z-index:9999;overflow-y:auto;padding:48px 20px}
@@ -1346,22 +1346,22 @@ body.pilot-mode>nav{display:none!important}
   <div class="nav-right" id="navRight">
     <div class="nav-dropdown" id="offerDropdown">
       <button type="button" class="nav-link nav-dropdown-trigger" onclick="toggleOfferDropdown(event)">For Individuals &#x25BE;</button>
-      <div class="nav-dropdown-menu" id="offerMenu" style="display:none;min-width:580px;padding:20px">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="nav-dropdown-menu" id="offerMenu" style="display:none;min-width:720px;padding:20px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
           <div>
             <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 0 8px 4px">APC programmes</div>
             <a href="/programme" class="nav-dropdown-item">
-              <span class="nav-dd-icon">&#x1F393;</span>
+              <span class="nav-dd-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8 12 14 2 8 12 2"/><path d="M6 11.5v5c0 2.5 2.7 4 6 4s6-1.5 6-4v-5"/><line x1="22" y1="8" x2="22" y2="13"/></svg></span>
               <span class="nav-dd-title">Full APC Programme</span>
               <span class="nav-dd-sub">Full structured preparation</span>
             </a>
             <a href="/sprint" class="nav-dropdown-item" style="margin-top:6px">
-              <span class="nav-dd-icon">&#x26A1;</span>
+              <span class="nav-dd-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
               <span class="nav-dd-title">APC Final Sprint</span>
               <span class="nav-dd-sub">Know your subject. Test it. Pass it.</span>
             </a>
             <a href="/referred-programme" class="nav-dropdown-item" style="margin-top:6px">
-              <span class="nav-dd-icon">&#x1F504;</span>
+              <span class="nav-dd-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M23 20v-6h-6"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4-4.64 4.36A9 9 0 013.51 15"/></svg></span>
               <span class="nav-dd-title">Referred Candidate Programme</span>
               <span class="nav-dd-sub">Recovery programme after referral</span>
             </a>
@@ -1369,20 +1369,39 @@ body.pilot-mode>nav{display:none!important}
           <div>
             <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 0 8px 4px">Early careers</div>
             <a href="/guides#audience-early-career" class="nav-dropdown-item">
-              <span class="nav-dd-icon">&#x1F4DA;</span>
+              <span class="nav-dd-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></span>
               <span class="nav-dd-title">Graduates &amp; apprentices</span>
               <span class="nav-dd-sub">Starting your professional journey</span>
             </a>
             <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:14px 0 8px 4px">Career development</div>
             <a href="/guides" class="nav-dropdown-item">
-              <span class="nav-dd-icon">&#x1F4C8;</span>
+              <span class="nav-dd-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
               <span class="nav-dd-title">Beyond chartership</span>
               <span class="nav-dd-sub">Continuing professional development</span>
             </a>
             <a href="#try-michael-sec" class="nav-dropdown-item" style="margin-top:6px" onclick="event.preventDefault();closeOfferDropdown();document.getElementById('try-michael-sec').scrollIntoView({behavior:'smooth'})">
-              <span class="nav-dd-icon">&#x1F916;</span>
+              <span class="nav-dd-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/><path d="M18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/></svg></span>
               <span class="nav-dd-title">Meet Michael</span>
               <span class="nav-dd-sub">AI-powered practice tutor</span>
+            </a>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 0 8px 4px">Readiness reviews</div>
+            <a href="/year-two-review" class="nav-dropdown-item">
+              <span class="nav-dd-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 12l2 2 4-4"/></svg></span>
+              <span class="nav-dd-title">Apprenticeship Mid-Programme Professional Readiness Review</span>
+              <span class="nav-dd-sub">Benchmark mid-programme progress</span>
+            </a>
+            <a href="/apprentice-review" class="nav-dropdown-item" style="margin-top:6px">
+              <span class="nav-dd-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg></span>
+              <span class="nav-dd-title">Advanced Technical Pathway Benchmark</span>
+              <span class="nav-dd-sub">Diagnostic for degree apprentices</span>
+            </a>
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);padding:14px 0 8px 4px">Platform</div>
+            <a href="/platform" class="nav-dropdown-item">
+              <span class="nav-dd-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+              <span class="nav-dd-title">Inside the Platform</span>
+              <span class="nav-dd-sub">Explore how the platform works</span>
             </a>
           </div>
         </div>
@@ -1423,6 +1442,9 @@ body.pilot-mode>nav{display:none!important}
   <a href="/referred-programme" onclick="closeMobileNav()">Referred Candidate Programme</a>
   <a href="/guides" onclick="closeMobileNav()">Beyond chartership</a>
   <a href="#try-michael-sec" onclick="event.preventDefault();closeMobileNav();document.getElementById('try-michael-sec').scrollIntoView({behavior:'smooth'})">Meet Michael</a>
+  <a href="/year-two-review" onclick="closeMobileNav()">Apprenticeship Mid-Programme Professional Readiness Review</a>
+  <a href="/apprentice-review" onclick="closeMobileNav()">Advanced Technical Pathway Benchmark</a>
+  <a href="/platform" onclick="closeMobileNav()">Inside the Platform</a>
   <a href="/pricing" onclick="closeMobileNav()">Programmes &amp; pricing</a>
   <div style="height:1px;background:rgba(255,255,255,.08);margin:8px 0"></div>
   <a href="/employer" onclick="closeMobileNav()" style="color:#4DD8AB">For Employers</a>
@@ -3046,7 +3068,7 @@ function _tmsReset() {
     <div class="footer-top">
       <div class="footer-logo">
         <img src="/logo1.png" alt="Get Chartered AI">
-        <p>Helping built environment professionals progress through chartership and into greater professional responsibility.</p>
+        <p>Developing built environment professionals from early careers through professional qualification, management and leadership.</p>
       </div>
       <div class="footer-col"><h4>Course</h4><ul><li><a href="/platform">Inside the Platform</a></li><li><a href="/pricing">Pricing</a></li><li><a href="#contact-sec">Contact</a></li></ul></div>
       <div class="footer-col"><h4>Candidate Resources</h4><ul><li><a href="/guides">All Guides</a></li><li><a href="/hot-topics">APC Industry Briefing — Autumn 2026</a></li><li><a href="/why-candidates-are-referred">Why Candidates Are Referred</a></li><li><a href="/competency-checker">APC Competency Choice Checker</a></li></ul></div>

@@ -116,6 +116,13 @@ nav{
 .quote-text{font-family:var(--fh);font-size:clamp(1.1rem,2.2vw,1.6rem);font-weight:600;color:#fff;max-width:720px;margin:0 auto 20px;line-height:1.5;letter-spacing:-.02em}
 .quote-attr{font-size:13px;color:rgba(248,250,252,.35)}
 .quote-attr strong{color:rgba(248,250,252,.55)}
+/* ── TESTIMONIALS ── */
+.prog-tcards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1100px;margin:28px auto 0}
+.prog-tcard{background:#fff;border:1px solid rgba(13,15,28,.08);border-radius:14px;padding:20px 22px 22px;display:flex;flex-direction:column}
+.prog-tcard-q{font-size:15px;font-weight:600;color:#1a2035;line-height:1.5;margin:0;font-style:italic;flex:1}
+.prog-tcard-name{font-size:13px;font-weight:600;color:#1a2035;margin:10px 0 0}
+@media(max-width:900px){.prog-tcards{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:480px){.prog-tcards{grid-template-columns:1fr!important}}
 
 /* ── PRICING CARDS (light section) ── */
 .price-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:680px;margin:32px auto 0}
@@ -359,10 +366,33 @@ footer{background:#08090f;padding:40px 40px 28px;display:flex;align-items:center
   <p class="how-close fu">A continuous development journey — not a last-minute revision exercise.</p>
 </section>
 
-<div class="quote-sec fu">
-  <p class="quote-text">"The candidates who used Get Chartered AI arrived at their counsellor sessions noticeably more structured in how they spoke about their competencies. The evidencing gap — which is what most firms struggle with — was much smaller."</p>
-  <p class="quote-attr"><strong>MRICS Counsellor</strong> — National surveying practice</p>
-</div>
+<section class="sec sec-mid fu">
+  <div style="max-width:1100px;margin:0 auto">
+    <h2 style="font-family:var(--fh);font-size:clamp(20px,2.2vw,28px);font-weight:600;color:#fff;letter-spacing:-.025em;line-height:1.15;text-align:center;margin:0 0 28px">What candidates say about Get Chartered AI.</h2>
+    <div class="prog-tcards">
+      <div class="prog-tcard">
+        <span style="display:block;width:20px;height:3px;background:#f59e0b;border-radius:2px;margin-bottom:14px"></span>
+        <p class="prog-tcard-q">&ldquo;Thank you for all the invaluable support.&rdquo;</p>
+        <p class="prog-tcard-name">Ted</p>
+      </div>
+      <div class="prog-tcard">
+        <span style="display:block;width:20px;height:3px;background:#f59e0b;border-radius:2px;margin-bottom:14px"></span>
+        <p class="prog-tcard-q">&ldquo;Just what I needed when I needed it.&rdquo;</p>
+        <p class="prog-tcard-name">Joe</p>
+      </div>
+      <div class="prog-tcard">
+        <span style="display:block;width:20px;height:3px;background:#f59e0b;border-radius:2px;margin-bottom:14px"></span>
+        <p class="prog-tcard-q">&ldquo;I found the practice sessions invaluable.&rdquo;</p>
+        <p class="prog-tcard-name">Francine</p>
+      </div>
+      <div class="prog-tcard">
+        <span style="display:block;width:20px;height:3px;background:#f59e0b;border-radius:2px;margin-bottom:14px"></span>
+        <p class="prog-tcard-q">&ldquo;Questions were well worded and definitely got me thinking.&rdquo;</p>
+        <p class="prog-tcard-name">Umair</p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="sec" id="pricing" style="background:#f8fafc">
   <div class="fu">

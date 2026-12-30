@@ -1658,7 +1658,9 @@ body.pilot-mode>nav{display:none!important}
 .gcai-stages-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px}
 .gcai-stage-cell{background:rgba(255,255,255,.05);border-radius:8px;padding:6px 10px}
 .gcai-stage-title{font-size:13px;font-weight:700;color:#eef2ff;line-height:1.3;margin-bottom:2px}
-.gcai-stage-desc{font-size:12px;color:rgba(255,255,255,.55);line-height:1.4;margin:0}
+.gcai-stage-desc{font-size:12px;color:rgba(255,255,255,.55);line-height:1.4;margin:0 0 6px}
+.gcai-stage-link{display:block;font-size:12px;font-weight:700;color:#93c5fd;text-decoration:none;line-height:1.4;transition:color .15s}
+.gcai-stage-link:hover,.gcai-stage-link:focus-visible{color:#bfdbfe;text-decoration:underline}
 @media(max-width:480px){.gcai-stages-grid{grid-template-columns:1fr}}
 .gcai-chips{display:flex;flex-wrap:wrap;gap:6px}
 .gcai-chip{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid rgba(37,99,235,.4);background:rgba(37,99,235,.1);color:#93c5fd;letter-spacing:.01em;white-space:nowrap}
@@ -1685,18 +1687,23 @@ body.pilot-mode>nav{display:none!important}
         <div class="gcai-stage-cell">
           <p class="gcai-stage-title">Starting out</p>
           <p class="gcai-stage-desc">Build professional foundations.</p>
+          <a href="/guides#audience-early-career" class="gcai-stage-link">Explore early-career development &#x2192;</a>
         </div>
         <div class="gcai-stage-cell">
           <p class="gcai-stage-title">Working towards chartership</p>
           <p class="gcai-stage-desc">Learn and practise your competencies.</p>
+          <a href="/programme" class="gcai-stage-link">Full 12 Module APC Programme &#x2192;</a>
         </div>
         <div class="gcai-stage-cell">
           <p class="gcai-stage-title">Final assessment or referral</p>
           <p class="gcai-stage-desc">Focus your preparation where it matters.</p>
+          <a href="/sprint" class="gcai-stage-link">APC Final Sprint &#x2192;</a>
+          <a href="/referred-programme" class="gcai-stage-link" style="margin-top:4px">Referred Candidate Programme &#x2192;</a>
         </div>
         <div class="gcai-stage-cell">
           <p class="gcai-stage-title">Beyond chartership</p>
           <p class="gcai-stage-desc">Develop for greater responsibility and management.</p>
+          <a href="#try-michael-sec" class="gcai-stage-link" onclick="event.preventDefault();document.getElementById('try-michael-sec').scrollIntoView({behavior:'smooth'})">Try Michael &#x2192;</a>
         </div>
       </div>
       <div class="gcai-chips">
@@ -1706,8 +1713,9 @@ body.pilot-mode>nav{display:none!important}
         <span class="gcai-chip">Take a full mock</span>
         <span class="gcai-chip">Find out what still needs work</span>
       </div>
-      <a href="/pricing" style="display:inline-block;background:#dbeafe;color:#0f172a;font-size:13px;font-weight:700;padding:9px 16px;border-radius:8px;text-decoration:none;margin-top:auto">Explore APC Programmes &#x2192;</a>
-      <a href="/guides#audience-early-career" style="display:inline-block;font-size:13px;font-weight:600;color:#93c5fd;text-decoration:none;margin-top:8px">Explore early-career development &#x2192;</a>
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0 12px">
+      <p style="font-size:13px;font-weight:600;color:rgba(255,255,255,.75);margin:0 0 10px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">Not sure which APC programme is right for you?</p>
+      <a href="/which-programme" style="display:block;background:#dbeafe;color:#0f172a;font-size:13px;font-weight:700;padding:9px 16px;border-radius:8px;text-decoration:none">Find your programme &#x2192;</a>
     </div>
 
     <!-- COMPANIES -->

@@ -125,7 +125,28 @@ nav{
 @media(max-width:480px){.prog-tcards{grid-template-columns:1fr!important}}
 
 /* ── PRICING CARDS (light section) ── */
-.price-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:680px;margin:32px auto 0}
+/* ── PRICING ── */
+.price-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:860px;margin:32px auto 0}
+.price-card{background:#1B2334;border-radius:18px;padding:28px;display:flex;flex-direction:column}
+.price-card-full{border:2px solid var(--amber)}
+.price-card-monthly{border:2px solid #3A4A6B}
+.price-card-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#C2C8D2;margin-bottom:12px}
+.price-card-price{font-family:var(--fh);font-size:42px;font-weight:800;color:#fff;line-height:1;letter-spacing:-.04em;margin-bottom:4px}
+.price-card-sub{font-size:12px;color:#C2C8D2;margin-bottom:20px}
+.price-card-list{list-style:none;padding:0;margin:0 0 24px;display:flex;flex-direction:column;gap:9px;flex:1}
+.price-card-list li{font-size:13px;color:#C2C8D2;display:flex;align-items:flex-start;gap:9px;line-height:1.5}
+.price-card-list li::before{content:'✓';color:var(--amber);font-weight:700;flex-shrink:0}
+.price-btn-gold{width:100%;padding:14px;background:var(--amber);color:#0D0F1C;border:none;border-radius:9px;font-size:14px;font-weight:700;font-family:var(--f);cursor:pointer;transition:background .15s}
+.price-btn-gold:hover{background:#d97706}
+.price-btn-blue{width:100%;padding:14px;background:#dbeafe;color:#0D0F1C;border:none;border-radius:9px;font-size:14px;font-weight:700;font-family:var(--f);cursor:pointer;transition:background .15s}
+.price-btn-blue:hover{background:#bfdbfe}
+.price-klarna{font-size:12px;color:rgba(255,255,255,.4);text-align:center;margin-top:10px;line-height:1.4}
+.price-upgrade{max-width:860px;margin:20px auto 0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:18px 22px}
+.price-upgrade p{font-size:13px;color:#C2C8D2;line-height:1.6;margin:0}
+.price-upgrade p+p{margin-top:8px}
+.price-upgrade strong{color:#fff}
+.price-upgrade a{color:#93c5fd;text-decoration:none}
+.price-upgrade a:hover{text-decoration:underline}
 
 /* ── ALSO CONSIDER ── */
 .also-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1100px;margin:36px auto 0}
@@ -161,7 +182,7 @@ footer{background:#08090f;padding:40px 40px 28px;display:flex;align-items:center
   .hero-inner{grid-template-columns:1fr;gap:32px}
   .why-grid,.what-pillars,.how-cards{grid-template-columns:1fr}
   .also-grid{grid-template-columns:repeat(2,1fr)}
-  .price-grid-2{grid-template-columns:1fr;max-width:100%}
+  .price-grid-2{grid-template-columns:1fr!important;max-width:100%!important}
   .steps::before{display:none}
 }
 @media(max-width:540px){
@@ -394,50 +415,48 @@ footer{background:#08090f;padding:40px 40px 28px;display:flex;align-items:center
   </div>
 </section>
 
-<section class="sec" id="pricing" style="background:#f8fafc">
-  <div class="fu">
-    <div class="lbl">Pricing</div>
-    <h2 class="h2" style="color:#0D0F1C">Simple pricing. No hidden costs.</h2>
-    <p class="sub" style="color:#64748b">One programme. Two ways to pay. Full access from day one.</p>
+<section class="sec sec-dark" id="pricing">
+  <div class="fu" style="text-align:center;margin-bottom:8px">
+    <div class="lbl" style="justify-content:center;display:flex;color:var(--amber)">Pricing &amp; Enrolment</div>
+    <h2 class="h2" style="text-align:center">One programme. Two ways to get started.</h2>
+    <p class="sub" style="margin:0 auto;text-align:center;color:#C2C8D2">Choose the option that works best for your APC journey.</p>
   </div>
   <div class="price-grid-2 fu">
 
-    <div style="background:#fff;border:2px solid #2563EB;border-radius:16px;padding:30px;display:flex;flex-direction:column;position:relative">
-      <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#2563EB;color:#fff;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 12px;border-radius:20px;white-space:nowrap">Most popular</div>
-      <div style="font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Annual Access</div>
-      <div style="font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:36px;font-weight:700;color:#0D0F1C;line-height:1;margin-bottom:4px">£497</div>
-      <div style="font-size:12px;color:#94a3b8;margin-bottom:20px">one-off payment · 18 months access</div>
-      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:24px;flex:1">
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>All 12 modules — immediate access</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>Michael AI Tutor — unlimited use</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>60-minute mock interview</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>5,000+ practice questions and answers</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>All 22 RICS pathways</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>Progress dashboard</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>2026 legislation updates</li>
+    <div class="price-card price-card-full">
+      <div class="price-card-label">Full Access</div>
+      <div class="price-card-price">£497</div>
+      <div class="price-card-sub">one-off payment &middot; 18 months access</div>
+      <ul class="price-card-list">
+        <li>Immediate access to all 12 modules</li>
+        <li>Michael &mdash; Tutor and Assessor Modes</li>
+        <li>Full programme resources</li>
+        <li>Pathway-specific preparation</li>
+        <li>60-minute mock interview</li>
       </ul>
-      <button onclick="showApcModal('annual')" style="width:100%;padding:13px;background:#2563EB;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:.02em;cursor:pointer">Enrol now — £497 →</button>
-      <p style="font-size:12px;color:rgba(0,0,0,0.45);font-weight:400;margin-top:8px;text-align:center;line-height:1.4">or pay in 3 interest-free instalments with Klarna</p>
+      <button onclick="showApcModal('annual')" class="price-btn-gold">Enrol now &mdash; £497 &rarr;</button>
+      <p class="price-klarna">Pay in 3 interest-free instalments with Klarna, subject to eligibility.</p>
     </div>
 
-    <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:30px;display:flex;flex-direction:column;position:relative">
-      <div style="font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Monthly Access</div>
-      <div style="font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:36px;font-weight:700;color:#0D0F1C;line-height:1;margin-bottom:4px">£49</div>
-      <div style="font-size:12px;color:#94a3b8;margin-bottom:20px">per month · cancel anytime</div>
-      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:24px;flex:1">
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>All 12 modules — unlocked monthly</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>Michael AI Tutor — unlimited use</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>60-minute mock interview</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>5,000+ practice questions and answers</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>All 22 RICS pathways</li>
-        <li style="font-size:13px;color:#475569;display:flex;align-items:flex-start;gap:8px"><span style="color:#10b981;font-weight:700;flex-shrink:0">✓</span>Progress dashboard</li>
+    <div class="price-card price-card-monthly">
+      <div class="price-card-label">Monthly Access</div>
+      <div class="price-card-price">£49</div>
+      <div class="price-card-sub">per month &middot; cancel anytime</div>
+      <ul class="price-card-list">
+        <li>One module unlocked per month</li>
+        <li>Michael &mdash; Tutor and Assessor Modes</li>
+        <li>Programme resources</li>
+        <li>Pathway-specific preparation</li>
+        <li>60-minute mock interview</li>
       </ul>
-      <button onclick="showApcModal('monthly')" style="width:100%;padding:13px;background:transparent;color:#0D0F1C;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:.02em;cursor:pointer">Start monthly — £49/month →</button>
+      <button onclick="showApcModal('monthly')" class="price-btn-blue">Start monthly &mdash; £49/month &rarr;</button>
     </div>
 
   </div>
-  <p class="fu" style="margin-top:20px;font-size:13px;color:#64748b;max-width:560px">Already on the APC Final Sprint? Your £297 Sprint fee is credited against the full programme — email <a href="mailto:contact@gcaitutor.com" style="color:#2563EB">contact@gcaitutor.com</a> to arrange your upgrade at £200 rather than the standard price.</p>
-  <p class="fu" style="margin-top:10px;font-size:13px;color:#64748b;max-width:560px">Already on the Apprenticeship Mid-Programme Professional Readiness Review? Upgrading to the full programme is the natural next step — your benchmark results show you exactly what to work on first.</p>
+  <div class="price-upgrade fu">
+    <p><strong>Already purchased APC Final Sprint?</strong> Your £297 Sprint payment can be credited towards the Full APC Programme. Email <a href="mailto:contact@gcaitutor.com">contact@gcaitutor.com</a> to discuss upgrading.</p>
+    <p>Already on the Apprenticeship Mid-Programme Professional Readiness Review? Upgrading to the full programme is the natural next step &mdash; your benchmark results show you exactly what to work on first.</p>
+  </div>
 </section>
 
 <section class="sec sec-mid">

@@ -65,6 +65,17 @@ nav{
 .faq-item{border-bottom:1px solid rgba(255,255,255,.08);overflow:hidden}
 .faq-q{width:100%;background:none;border:none;padding:18px 0;text-align:left;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:15px;font-weight:600;color:#f8fafc;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px}
 .faq-a{font-size:14px;color:rgba(248,250,252,.7);line-height:1.75;padding-bottom:18px;display:none}
+/* ── FAQ v2 — dark panel accordion ── */
+.faq2-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.faq2-item{background:#111827;border:1px solid rgba(255,255,255,.07);border-radius:10px;overflow:hidden;transition:border-color .15s}
+.faq2-item:hover{border-color:rgba(255,255,255,.13)}
+.faq2-q{width:100%;background:none;border:none;padding:18px 22px;text-align:left;font-family:var(--f);font-size:15px;font-weight:600;color:#f8fafc;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;line-height:1.4}
+.faq2-q .arrow{color:var(--amber);font-size:22px;font-weight:300;line-height:1;flex-shrink:0;width:20px;text-align:center;font-style:normal}
+.faq2-a{font-size:14px;color:#C2C8D2;line-height:1.75;padding:0 22px 20px;display:none}
+.faq2-a p{margin:0}
+.faq2-a p+p{margin-top:8px}
+.faq2-a a{color:#93c5fd;text-decoration:none}
+.faq2-a a:hover{text-decoration:underline}
 
 /* ── SECTIONS ── */
 .sec{padding:80px 40px}
@@ -459,36 +470,56 @@ footer{background:#08090f;padding:40px 40px 28px;display:flex;align-items:center
   </div>
 </section>
 
-<section class="sec sec-mid">
-  <div class="fu" style="text-align:center;margin-bottom:8px">
+<section class="sec sec-dark" id="faq">
+  <div class="fu" style="text-align:center;margin-bottom:28px">
     <div class="lbl" style="justify-content:center;display:flex">Questions</div>
-    <h2 class="h2" style="text-align:center">Frequently Asked Questions</h2>
+    <h2 class="h2" style="text-align:center;margin-bottom:0">Frequently asked questions</h2>
   </div>
-  <div class="fu" style="max-width:720px;margin:0 auto">
+  <div class="faq2-wrap fu">
 
-    <div class="faq-item">
-      <button class="faq-q" onclick="toggleFaq(this)">What does the 12-module programme cover? <span class="arrow">+</span></button>
-      <div class="faq-a">The 12-module programme begins with an introduction module, followed by 10 content modules that collectively cover all 11 mandatory RICS competencies, and concludes with a dedicated testing and mock interview module. It includes AI Tutor Michael, 5,000+ practice questions and answers across all 22 RICS pathways, and a 60-minute mock interview simulator.</div>
+    <div class="faq2-item">
+      <button class="faq2-q" onclick="toggleFaq(this)">Who is the Full APC Programme designed for? <span class="arrow">+</span></button>
+      <div class="faq2-a"><p>Candidates working towards RICS chartership who want structured, sustained support throughout their preparation — whether they are early in their journey or approaching final assessment. The programme suits APC apprentices, graduate trainees, and professionals on employer-led routes across all 16 active RICS pathways. You can start at any stage and work at your own pace.</p></div>
     </div>
 
-    <div class="faq-item">
-      <button class="faq-q" onclick="toggleFaq(this)">Which RICS pathways is this suitable for? <span class="arrow">+</span></button>
-      <div class="faq-a">All 22 RICS APC pathways. You select your pathway during onboarding and the platform tailors your pathway-specific question bank accordingly.</div>
+    <div class="faq2-item">
+      <button class="faq2-q" onclick="toggleFaq(this)">What does the 12-module programme cover? <span class="arrow">+</span></button>
+      <div class="faq2-a"><p>The 12-module programme begins with an introduction module, followed by 10 content modules that collectively cover all 11 mandatory RICS competencies, and concludes with a dedicated testing and mock interview module. Across the full programme you have access to Michael your AI tutor, 5,000+ practice questions and answers, and a 60-minute mock interview simulator. All content is calibrated to your RICS pathway and updated to reflect current standards.</p></div>
     </div>
 
-    <div class="faq-item">
-      <button class="faq-q" onclick="toggleFaq(this)">How long do I have access? <span class="arrow">+</span></button>
-      <div class="faq-a">Monthly subscribers unlock one module per month, paced to the training timeline. Annual subscribers get immediate access to all 12 modules from day one.</div>
+    <div class="faq2-item">
+      <button class="faq2-q" onclick="toggleFaq(this)">Which RICS pathways are covered? <span class="arrow">+</span></button>
+      <div class="faq2-a"><p>All 16 active RICS APC pathways. You select your pathway at checkout and the platform uses it to calibrate Michael's coaching, your pathway-specific question bank, and the technical module content relevant to your route. This includes pathway-specific competency selection rules, valuer registration requirements where applicable, and technical depth matched to your area of practice.</p></div>
     </div>
 
-    <div class="faq-item">
-      <button class="faq-q" onclick="toggleFaq(this)">Is this suitable for first-time candidates? <span class="arrow">+</span></button>
-      <div class="faq-a">Yes. The programme is structured from foundational knowledge through to final assessment preparation, making it suitable whether you are starting your APC journey or in the final stages before submission.</div>
+    <div class="faq2-item">
+      <button class="faq2-q" onclick="toggleFaq(this)">What is the difference between Full Access and Monthly Access? <span class="arrow">+</span></button>
+      <div class="faq2-a"><p>Full Access (£497 one-off) gives you immediate access to all 12 modules from day one, with 18 months to complete the programme at your own pace. Monthly Access (£49 per month) gives you progressive access — you receive your first module on enrolment, with subsequent modules released each month as your programme progresses.</p><p>Both options include full access to Michael, the complete question bank for unlocked modules, and the mock interview simulator when you reach Module 12.</p></div>
     </div>
 
-    <div class="faq-item">
-      <button class="faq-q" onclick="toggleFaq(this)">How is this different from the Referred Candidate Recovery Programme? <span class="arrow">+</span></button>
-      <div class="faq-a">The 12-module programme is designed for candidates progressing through the APC for the first time. The Referred Candidate Recovery Programme is specifically built for candidates who have been referred and need to address competency gaps and rebuild their submission.</div>
+    <div class="faq2-item">
+      <button class="faq2-q" onclick="toggleFaq(this)">Can I spread the cost of Full Access? <span class="arrow">+</span></button>
+      <div class="faq2-a"><p>Yes. Klarna Pay in 3 is available at Full Access checkout, letting you spread the £497 across three interest-free monthly payments. Eligibility is subject to Klarna's standard criteria. Klarna is not available for the Monthly Access subscription.</p></div>
+    </div>
+
+    <div class="faq2-item">
+      <button class="faq2-q" onclick="toggleFaq(this)">How does Michael support my development? <span class="arrow">+</span></button>
+      <div class="faq2-a"><p>Michael is your AI coaching tutor, available 24 hours a day, seven days a week. He asks questions in assessor style, evaluates your answers, identifies gaps in your knowledge and reasoning, and helps you build the kind of confident, structured responses that perform well in the final assessment interview. His coaching is calibrated to your RICS pathway and adapted to the specific competencies and module content you are working through.</p><p>He is a practice partner, not a revision notes generator — his value is in developing your ability to perform under questioning, not in providing information to read.</p></div>
+    </div>
+
+    <div class="faq2-item">
+      <button class="faq2-q" onclick="toggleFaq(this)">Does this replace my supervisor or counsellor? <span class="arrow">+</span></button>
+      <div class="faq2-a"><p>No. RICS requires every candidate to have an employer, a supervisor, and a counsellor who can certify their experience record. This programme supplements that relationship — it develops your professional knowledge, competency understanding, and your ability to articulate your experience clearly under interview conditions.</p><p>Michael can help you prepare for the questions your counsellor and assessors will ask. He cannot certify your experience, validate your diary entries, or fulfil any RICS-mandated role.</p></div>
+    </div>
+
+    <div class="faq2-item">
+      <button class="faq2-q" onclick="toggleFaq(this)">What if I am already approaching my final assessment? <span class="arrow">+</span></button>
+      <div class="faq2-a"><p>If you are within 70 days of your final assessment, the <a href="/sprint">APC Final Sprint</a> programme is designed for you — a focused 70-day programme at £297 that concentrates on assessment technique, mock interview practice, and the specific competency areas most commonly tested at final interview.</p><p>If you have already purchased the Final Sprint, your £297 payment can be credited towards the Full APC Programme. Email <a href="mailto:contact@gcaitutor.com">contact@gcaitutor.com</a> to arrange the upgrade at £200.</p></div>
+    </div>
+
+    <div class="faq2-item">
+      <button class="faq2-q" onclick="toggleFaq(this)">What if I have been referred previously? <span class="arrow">+</span></button>
+      <div class="faq2-a"><p>The <a href="/referred-programme">Referred Candidate Recovery Programme</a> is built specifically for candidates who have received a referral. It addresses the most common reasons for referral — insufficient depth of evidence, weakness in mandatory competency answers, and performance under questioning — and provides a structured 90-day recovery programme at £397.</p><p>If you are coming from the Recovery Programme and want to continue your development after your resit, the Full APC Programme is the natural next step.</p></div>
     </div>
 
   </div>

@@ -92,17 +92,16 @@ nav{
 .why-stat-sub{font-size:12px;color:#C2C8D2;line-height:1.5}
 
 /* ── WHAT'S INCLUDED ── */
-.what-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
-.what-card{
-  background:#0f172a;border:1px solid #1a2540;
-  border-radius:12px;padding:24px;
-  transition:border-color .2s,background .2s;
-}
-.what-card:hover{border-color:#2563EB;background:#111c36}
-.what-icon{font-size:22px;margin-bottom:12px}
-.what-card h4{font-size:14px;font-weight:600;color:#eef2ff;margin-bottom:6px;letter-spacing:-.01em}
-.what-card p{font-size:13px;color:rgba(255,255,255,.65);line-height:1.6}
-.badge{display:inline-block;margin-top:10px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:3px;background:rgba(37,99,235,.12);color:#93c5fd;border:1px solid rgba(37,99,235,.2)}
+.what-pillars{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:36px}
+.what-pillar{background:#0f172a;border:1px solid #1a2540;border-radius:14px;padding:26px;display:flex;flex-direction:column;transition:border-color .2s}
+.what-pillar:hover{border-color:#2563EB}
+.what-pillar-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#60a5fa;margin-bottom:10px}
+.what-pillar-title{font-size:16px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:16px;letter-spacing:-.01em;font-family:var(--fh)}
+.what-pillar-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;flex:1}
+.what-pillar-list li{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#C2C8D2;line-height:1.5}
+.what-pillar-list li svg{flex-shrink:0;margin-top:2px}
+.what-pillar-cta{display:inline-block;font-size:13px;font-weight:600;color:#93c5fd;text-decoration:none;margin-top:18px;transition:color .15s}
+.what-pillar-cta:hover{color:#bfdbfe}
 
 /* ── HOW IT WORKS ── */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px;position:relative}
@@ -153,7 +152,7 @@ footer{background:#08090f;padding:40px 40px 28px;display:flex;align-items:center
   .sec{padding:60px 20px}
   .hero{padding:52px 24px 60px}
   .hero-inner{grid-template-columns:1fr;gap:32px}
-  .why-grid,.what-grid,.steps{grid-template-columns:1fr}
+  .why-grid,.what-pillars,.steps{grid-template-columns:1fr}
   .also-grid{grid-template-columns:repeat(2,1fr)}
   .price-grid-2{grid-template-columns:1fr;max-width:100%}
   .steps::before{display:none}
@@ -272,55 +271,60 @@ footer{background:#08090f;padding:40px 40px 28px;display:flex;align-items:center
 <section class="sec sec-white" id="what">
   <div class="fu" style="text-align:center;margin-bottom:8px">
     <div class="lbl" style="justify-content:center;display:flex;color:#2563EB">What's included</div>
-    <h2 class="h2" style="text-align:center;max-width:580px;margin:0 auto 12px;color:#0D0F1C">Everything you need in one structured programme</h2>
-    <p class="sub" style="margin:0 auto;text-align:center;color:rgba(15,23,42,.6)">Twelve modules built around how assessors actually score — not just what RICS guidance says.</p>
+    <h2 class="h2" style="text-align:center;max-width:620px;margin:0 auto 10px;color:#0D0F1C">Everything you need to develop, practise and prepare.</h2>
+    <p class="sub" style="margin:0 auto;text-align:center;color:rgba(15,23,42,.55)">One comprehensive programme, supporting you throughout your APC journey.</p>
   </div>
-  <div class="what-grid fu">
-    <div class="what-card">
-      <div class="what-icon">📚</div>
-      <h4>12 structured modules covering every mandatory competency</h4>
-      <a href="/platform" style="font-size:14px;color:#93c5fd;text-decoration:none;display:block;margin-top:12px">See what's inside each of the 12 modules →</a>
+  <div class="what-pillars fu">
+
+    <!-- Pillar 1 -->
+    <div class="what-pillar">
+      <div class="what-pillar-label">Structured learning</div>
+      <h3 class="what-pillar-title">Build your knowledge and understanding.</h3>
+      <ul class="what-pillar-list">
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>12 structured modules</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>11 mandatory competencies</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Dedicated technical pathway content</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Industry Briefing</li>
+      </ul>
+      <a href="/platform" class="what-pillar-cta">Explore the 12 modules →</a>
     </div>
-    <div class="what-card">
-      <div class="what-icon">🗺️</div>
-      <h4>Pathway personalisation across all 22 RICS pathways</h4>
+
+    <!-- Pillar 2 -->
+    <div class="what-pillar">
+      <div class="what-pillar-label">Learn and practise with Michael</div>
+      <h3 class="what-pillar-title">Explore questions and challenge your understanding.</h3>
+      <ul class="what-pillar-list">
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>AI Tutor Mode</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Assessor Mode</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>5,000+ practice questions and answers</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Independent learning and feedback</li>
+      </ul>
     </div>
-    <div class="what-card">
-      <div class="what-icon">🎓</div>
-      <h4>Michael AI Tutor — available inside every module, 24/7</h4>
+
+    <!-- Pillar 3 -->
+    <div class="what-pillar">
+      <div class="what-pillar-label">Build your professional evidence</div>
+      <h3 class="what-pillar-title">Connect your workplace experience to your competencies.</h3>
+      <ul class="what-pillar-list">
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>PREP Builder with Michael feedback</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Competency evidence bank</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>CPD tracker and submission checklist</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Progress dashboard</li>
+      </ul>
     </div>
-    <div class="what-card">
-      <div class="what-icon">📋</div>
-      <h4>50 pathway-specific assessor-led questions for your pathway</h4>
+
+    <!-- Pillar 4 -->
+    <div class="what-pillar">
+      <div class="what-pillar-label">Prepare for your assessment</div>
+      <h3 class="what-pillar-title">Strengthen your ability to demonstrate competence.</h3>
+      <ul class="what-pillar-list">
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>50 pathway-specific questions</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Assessor-style follow-up questioning</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>60-minute AI-scored mock interview</li>
+        <li><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7.5l3 3 7-7" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>APC Final Sprint preparation</li>
+      </ul>
     </div>
-    <div class="what-card">
-      <div class="what-icon">✅</div>
-      <h4>5,000+ practice questions and answers across all modules</h4>
-    </div>
-    <div class="what-card">
-      <div class="what-icon">🎯</div>
-      <h4>60-minute AI-scored mock interview simulator</h4>
-    </div>
-    <div class="what-card">
-      <div class="what-icon">📝</div>
-      <h4>PREP Builder — build and refine your competency evidence with Michael feedback</h4>
-    </div>
-    <div class="what-card">
-      <div class="what-icon">🗂️</div>
-      <h4>CPD tracker, submission checklist and competency evidence bank</h4>
-    </div>
-    <div class="what-card">
-      <div class="what-icon">📰</div>
-      <h4>Industry Briefing — updated every assessment window</h4>
-    </div>
-    <div class="what-card">
-      <div class="what-icon">📊</div>
-      <h4>Progress dashboard</h4>
-    </div>
-    <div class="what-card">
-      <div class="what-icon">🚀</div>
-      <h4>Full access from day one</h4>
-    </div>
+
   </div>
 </section>
 

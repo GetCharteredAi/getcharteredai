@@ -1768,6 +1768,12 @@ body.pilot-mode>nav{display:none!important}
 .pdm-desc{font-size:14px;color:#1e2a38;line-height:1.6;margin:0}
 .pdm-src{font-size:12px;color:rgba(0,0,0,.38);text-decoration:none;font-weight:500}
 .pdm-src:hover{text-decoration:underline;color:rgba(0,0,0,.55)}
+.pdm-bullets{list-style:none;padding:0;margin:0 0 20px;display:flex;flex-direction:column;gap:7px}
+.pdm-bullets li{font-size:14px;color:rgba(255,255,255,.78);line-height:1.6;display:flex;gap:9px;align-items:flex-start}
+.pdm-bullets li::before{content:"✓";color:#4DD8AB;font-size:13px;font-weight:700;flex-shrink:0;margin-top:2px}
+.pdm-close-bold{font-size:15px;font-weight:700;color:#fff;line-height:1.5;margin:0 0 8px}
+.pdm-close-sub{font-size:14px;color:rgba(255,255,255,.55);line-height:1.72;margin:0 0 16px}
+.pdm-final{font-size:15px;font-weight:500;color:#f59e0b;line-height:1.5;margin:0}
 @media(max-width:900px){.pdm-panel{padding:40px 36px}}
 @media(max-width:768px){
   #dev-system-sec{padding:0 24px 48px!important}
@@ -1782,9 +1788,19 @@ body.pilot-mode>nav{display:none!important}
       <!-- Left column -->
       <div>
         <p class="pdm-hl1">The industry needs more than new recruits.</p>
-        <p class="pdm-hl2">It needs to develop the people it already has.</p>
-        <p class="pdm-body">Recruiting talent is only the beginning. Developing, engaging and retaining that talent requires ongoing support for both individuals and the managers responsible for their development.</p>
-        <p class="pdm-close">Get Chartered AI supports both sides of that journey.</p>
+        <p class="pdm-hl2">It also needs to develop the people it already has.</p>
+        <p class="pdm-body" style="margin-bottom:12px">Employers need more people within their business who can:</p>
+        <ul class="pdm-bullets">
+          <li>Undertake work with less supervision.</li>
+          <li>Exercise sound professional judgement.</li>
+          <li>Communicate effectively with colleagues and clients.</li>
+          <li>Recognise the limitations of their knowledge.</li>
+          <li>Take ownership of more complex work.</li>
+          <li>Progress into management and leadership.</li>
+        </ul>
+        <p class="pdm-close-bold">That&rsquo;s why we built Get Chartered AI.</p>
+        <p class="pdm-close-sub">Supporting continuous professional development from the first three months in the workplace, through to greater responsibility, management and leadership.</p>
+        <p class="pdm-final">Developing today&rsquo;s talent. Building tomorrow&rsquo;s capability.</p>
       </div>
 
       <!-- Right column -->

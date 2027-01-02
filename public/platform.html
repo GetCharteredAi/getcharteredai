@@ -99,11 +99,11 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-co
 .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
 @media(max-width:900px){.tools-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:540px){.tools-grid{grid-template-columns:1fr}}
-.tool-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:22px 24px;transition:.2s}
-.tool-card:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
-.tool-card-name{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:8px;letter-spacing:-.01em}
-.tool-card-desc{font-size:13px;color:rgba(248,250,252,.5);line-height:1.6}
-.tools-note{font-size:12px;color:rgba(248,250,252,.28);text-align:center;margin-top:28px}
+.tool-card{border-radius:14px;padding:22px 24px;transition:.2s}
+.tool-card:hover{transform:translateY(-2px);filter:brightness(.97)}
+.tool-card-name{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;font-weight:700;color:#0D1B2A;margin-bottom:8px;letter-spacing:-.01em}
+.tool-card-desc{font-size:13px;color:#3D5068;line-height:1.6}
+.tools-note{font-size:12px;color:rgba(248,250,252,.45);text-align:center;margin-top:28px}
 
 /* CTA */
 .bottom-cta{padding:72px 24px;text-align:center}
@@ -424,7 +424,7 @@ footer{background:#080a16;border-top:1px solid rgba(255,255,255,.06);padding:48p
       <div class="mode-card assessor">
         <div class="mode-label a">Assessor Mode</div>
         <div class="mode-h">Test your knowledge and professional reasoning.</div>
-        <p class="mode-p">Michael switches. He asks the questions assessors ask, follows up and probes. He will not let a vague answer pass.</p>
+        <p class="mode-p">Michael switches. He asks the questions assessors ask, follows up and probes. He challenges unclear answers and encourages you to explain your reasoning.</p>
         <div class="mode-illus">
           <span class="mode-illus-label">Illustration</span>
           <div class="mode-convo">
@@ -453,29 +453,29 @@ footer{background:#080a16;border-top:1px solid rgba(255,255,255,.06);padding:48p
   <div class="tools-inner">
     <span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#60a5fa;display:block;margin-bottom:12px;text-align:center">Beyond the Learning Modules</span>
     <h2 style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:clamp(22px,3vw,36px);font-weight:700;color:#fff;letter-spacing:-.04em;line-height:1.1;text-align:center;margin-bottom:12px">Put your knowledge to work.</h2>
-    <p style="font-size:15px;color:rgba(248,250,252,.5);text-align:center;max-width:560px;margin:0 auto;line-height:1.7">Practical tools to help you develop, reflect, demonstrate your experience and prepare for your next professional milestone.</p>
+    <p style="font-size:15px;color:rgba(248,250,252,.6);text-align:center;max-width:560px;margin:0 auto;line-height:1.7">Practical tools to help you develop, reflect, demonstrate your experience and prepare for your next professional milestone.</p>
     <div class="tools-grid">
-      <div class="tool-card">
+      <div class="tool-card" style="background:#DFE8E4">
         <div class="tool-card-name">PREP Builder</div>
         <div class="tool-card-desc">Build and refine your competency evidence with guided feedback from Michael.</div>
       </div>
-      <div class="tool-card">
+      <div class="tool-card" style="background:#CBD0DE">
         <div class="tool-card-name">Think on Your Feet</div>
         <div class="tool-card-desc">Practise explaining your thinking and delivering clear, structured professional answers.</div>
       </div>
-      <div class="tool-card">
+      <div class="tool-card" style="background:#DDD3C1">
         <div class="tool-card-name">Mock Interview Simulator</div>
         <div class="tool-card-desc">Experience 60 minutes of assessor-style questioning and receive AI-generated feedback.</div>
       </div>
-      <div class="tool-card">
+      <div class="tool-card" style="background:#DFE8E4">
         <div class="tool-card-name">Industry Briefing</div>
         <div class="tool-card-desc">Develop your awareness of relevant industry issues, professional standards and regulatory developments.</div>
       </div>
-      <div class="tool-card">
+      <div class="tool-card" style="background:#CBD0DE">
         <div class="tool-card-name">Competency Evidence &amp; CPD</div>
         <div class="tool-card-desc">Organise your professional experience, development activities and supporting evidence.</div>
       </div>
-      <div class="tool-card">
+      <div class="tool-card" style="background:#DDD3C1">
         <div class="tool-card-name">Progress Dashboard</div>
         <div class="tool-card-desc">Keep track of your learning and identify where further preparation is needed.</div>
       </div>

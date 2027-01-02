@@ -76,13 +76,34 @@ nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-co
 .michael-two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
 @media(max-width:640px){.michael-two-col{grid-template-columns:1fr}}
 .mode-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px;text-align:left}
-.mode-card.tutor{border-top:3px solid #2563EB}
+.mode-card.tutor{border-top:3px solid #0d9488}
 .mode-card.assessor{border-top:3px solid #f59e0b}
 .mode-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
-.mode-label.t{color:#60a5fa}
+.mode-label.t{color:#2dd4bf}
 .mode-label.a{color:#fcd34d}
 .mode-h{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:17px;font-weight:700;color:#fff;margin-bottom:8px;letter-spacing:-.02em}
-.mode-p{font-size:14px;color:rgba(248,250,252,.55);line-height:1.7}
+.mode-p{font-size:14px;color:rgba(248,250,252,.55);line-height:1.7;margin-bottom:20px}
+.mode-illus{border-top:1px solid rgba(255,255,255,.07);padding-top:16px;margin-top:4px}
+.mode-illus-label{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.22);display:block;margin-bottom:12px}
+.mode-convo{display:flex;flex-direction:column;gap:10px}
+.mode-convo-line{display:flex;gap:8px;align-items:flex-start}
+.mode-convo-speaker{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:4px;flex-shrink:0;margin-top:1px}
+.mode-convo-speaker.you{background:rgba(255,255,255,.07);color:rgba(255,255,255,.45)}
+.mode-convo-speaker.m{background:rgba(45,212,191,.1);color:#2dd4bf}
+.mode-card.assessor .mode-convo-speaker.m{background:rgba(245,158,11,.1);color:#fcd34d}
+.mode-convo-text{font-size:13px;color:rgba(248,250,252,.6);line-height:1.6}
+.mode-closing{font-size:15px;color:rgba(248,250,252,.5);max-width:520px;margin:36px auto 24px;line-height:1.7;text-align:center}
+/* TOOLS */
+.tools-section{padding:72px 24px;border-top:1px solid rgba(255,255,255,.06)}
+.tools-inner{max-width:1100px;margin:0 auto}
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+@media(max-width:900px){.tools-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.tools-grid{grid-template-columns:1fr}}
+.tool-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:22px 24px;transition:.2s}
+.tool-card:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+.tool-card-name{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:8px;letter-spacing:-.01em}
+.tool-card-desc{font-size:13px;color:rgba(248,250,252,.5);line-height:1.6}
+.tools-note{font-size:12px;color:rgba(248,250,252,.28);text-align:center;margin-top:28px}
 
 /* CTA */
 .bottom-cta{padding:72px 24px;text-align:center}
@@ -379,20 +400,87 @@ footer{background:#080a16;border-top:1px solid rgba(255,255,255,.06);padding:48p
 <section class="michael-section">
   <div class="michael-inner">
     <span class="eyebrow">Meet Michael</span>
-    <h2 style="font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:clamp(22px,3vw,32px);font-weight:600;color:#fff;letter-spacing:-.03em;margin-bottom:12px">Your AI Tutor — available in every module</h2>
-    <p style="font-size:15px;color:rgba(248,250,252,.5);max-width:520px;margin:0 auto;line-height:1.7">Michael is not a chatbox. He is a coaching presence built into every competency module, available in two distinct modes.</p>
+    <h2 style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:clamp(22px,3vw,32px);font-weight:600;color:#fff;letter-spacing:-.03em;margin-bottom:12px">Learn when you need to. Challenge yourself when you're ready.</h2>
+    <p style="font-size:15px;color:rgba(248,250,252,.5);max-width:560px;margin:0 auto;line-height:1.7">Your AI tutor and assessor, supporting independent development alongside your workplace experience.</p>
     <div class="michael-two-col">
       <div class="mode-card tutor">
         <div class="mode-label t">Tutor Mode</div>
-        <div class="mode-h">For learning and understanding</div>
-        <p class="mode-p">Ask questions, explore competencies, get explanations. Michael meets you where you are — patient, thorough, never rushed. Use him alongside every module throughout your preparation.</p>
+        <div class="mode-h">Build your knowledge and understanding.</div>
+        <p class="mode-p">Ask questions, explore competencies and get clear explanations. Michael meets you where you are, available through every module.</p>
+        <div class="mode-illus">
+          <span class="mode-illus-label">Illustration</span>
+          <div class="mode-convo">
+            <div class="mode-convo-line">
+              <span class="mode-convo-speaker you">You</span>
+              <span class="mode-convo-text">I keep getting confused about what Level 2 actually means for my competencies.</span>
+            </div>
+            <div class="mode-convo-line">
+              <span class="mode-convo-speaker m">Michael</span>
+              <span class="mode-convo-text">Level 2 means application — you've done it, not just understood it. Pick one of your competencies and walk me through a specific situation where you applied it. I'll help you work out whether what you're describing genuinely demonstrates Level 2.</span>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="mode-card assessor">
         <div class="mode-label a">Assessor Mode</div>
-        <div class="mode-h">For pressure testing</div>
-        <p class="mode-p">Michael switches. He asks the questions assessors ask. He follows up. He probes. He will not let a vague answer pass. Use him when you think you are ready — and find out if you really are.</p>
+        <div class="mode-h">Test your knowledge and professional reasoning.</div>
+        <p class="mode-p">Michael switches. He asks the questions assessors ask, follows up and probes. He will not let a vague answer pass.</p>
+        <div class="mode-illus">
+          <span class="mode-illus-label">Illustration</span>
+          <div class="mode-convo">
+            <div class="mode-convo-line">
+              <span class="mode-convo-speaker m">Michael</span>
+              <span class="mode-convo-text">You've recorded Health &amp; Safety at Level 2. Tell me about a specific risk you personally identified and managed.</span>
+            </div>
+            <div class="mode-convo-line">
+              <span class="mode-convo-speaker you">You</span>
+              <span class="mode-convo-text">I noticed unprotected floor voids during a measured survey.</span>
+            </div>
+            <div class="mode-convo-line">
+              <span class="mode-convo-speaker m">Michael</span>
+              <span class="mode-convo-text">What specific action did you take, and under which regulation? Who did you notify, and when?</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+    <p class="mode-closing">Practise independently and arrive at your next counsellor meeting better prepared.</p>
+    <a href="/#try-michael-sec" style="display:inline-block;background:#2563EB;color:#fff;padding:13px 28px;border-radius:8px;font-size:14px;font-weight:700;letter-spacing:-.01em;transition:.15s">Try Michael for yourself &#x2192;</a>
+  </div>
+</section>
+
+<section class="tools-section">
+  <div class="tools-inner">
+    <span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#60a5fa;display:block;margin-bottom:12px;text-align:center">Beyond the Learning Modules</span>
+    <h2 style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:clamp(22px,3vw,36px);font-weight:700;color:#fff;letter-spacing:-.04em;line-height:1.1;text-align:center;margin-bottom:12px">Put your knowledge to work.</h2>
+    <p style="font-size:15px;color:rgba(248,250,252,.5);text-align:center;max-width:560px;margin:0 auto;line-height:1.7">Practical tools to help you develop, reflect, demonstrate your experience and prepare for your next professional milestone.</p>
+    <div class="tools-grid">
+      <div class="tool-card">
+        <div class="tool-card-name">PREP Builder</div>
+        <div class="tool-card-desc">Build and refine your competency evidence with guided feedback from Michael.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">Think on Your Feet</div>
+        <div class="tool-card-desc">Practise explaining your thinking and delivering clear, structured professional answers.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">Mock Interview Simulator</div>
+        <div class="tool-card-desc">Experience 60 minutes of assessor-style questioning and receive AI-generated feedback.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">Industry Briefing</div>
+        <div class="tool-card-desc">Develop your awareness of relevant industry issues, professional standards and regulatory developments.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">Competency Evidence &amp; CPD</div>
+        <div class="tool-card-desc">Organise your professional experience, development activities and supporting evidence.</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">Progress Dashboard</div>
+        <div class="tool-card-desc">Keep track of your learning and identify where further preparation is needed.</div>
+      </div>
+    </div>
+    <p class="tools-note">Tool availability varies by programme. See <a href="/pricing" style="color:rgba(248,250,252,.4)">programme details</a> for full inclusions.</p>
   </div>
 </section>
 
